@@ -63,3 +63,35 @@ test('finishing a stretch schedules the next one after the selected interval', (
   const next = Core.reminderPlan(s, at)[0];
   assert.equal(next.at, at.getTime() + s.interval * 60_000);
 });
+
+test('every mobile kuih has a distinct, visible frame for each shared pose', async () => {
+  const sharp = require('sharp');
+  const manifest = fs.readFileSync(path.resolve(__dirname, '../src/mascots.ts'), 'utf8');
+  const poses = ['idle', ...Core.Data.EX.map(e => e.pose)];
+  assert.ok(manifest.includes(JSON.stringify(poses)), 'regenerate the sheets after changing the pose list');
+  const [, cols, rows] = manifest.match(/columns = (\d+), rows = (\d+)/).map(Number);
+  assert.ok(cols * rows >= poses.length);
+  const width = 240, height = 293;
+  for (const { id } of Core.Data.KUIH) {
+    const filename = id + '-3d.png';
+    assert.ok(manifest.includes(`'${id}': require('../assets/kuih/${filename}')`), id);
+    const { data, info } = await sharp(path.resolve(__dirname, '../assets/kuih', filename))
+      .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, width * cols, id);
+    assert.equal(info.height, height * rows, id);
+    const frames = new Set();
+    for (const [i, pose] of poses.entries()) {
+      const hash = require('node:crypto').createHash('sha256');
+      let visible = 0;
+      for (let y = 0; y < height; y++) {
+        const start = ((Math.floor(i / cols) * height + y) * info.width + i % cols * width) * 4;
+        const line = data.subarray(start, start + width * 4);
+        hash.update(line);
+        for (let a = 3; a < line.length; a += 4) if (line[a] > 128) visible++;
+      }
+      assert.ok(visible > 5000 && visible < width * height * .75, id + ' ' + pose);
+      frames.add(hash.digest('hex'));
+    }
+    assert.equal(frames.size, poses.length, id + ' duplicated frames');
+  }
+});

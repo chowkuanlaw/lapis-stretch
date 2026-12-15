@@ -493,9 +493,9 @@
     // a face on its own, styled inline, for drawing onto the 3D kuih
     faceSVG: (kind, mouth) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 60 60" width="384" height="384">${STYLE(face(kind, mouth))}</svg>`,
     // the kuih's art (and festive clothes, and the golden look) as a standalone picture, 0..120 on both axes
-    artSVG(skin, outfit, golden, size) {
+    artSVG(skin, outfit, golden, size, clothesOnly = false) {
       const sid = KUIH[skin] ? skin : 'lapis', K = KUIH[sid], id = ++uid, O2 = Object.prototype.hasOwnProperty.call(OUTFITS, outfit) ? OUTFITS[outfit] : null;
-      let s = K.art(id);
+      let s = clothesOnly ? '' : K.art(id);
       if (O2) s += `<clipPath id="c${id}">${K.sil}</clipPath>` + O2.body(hem(K), id, sid);
       if (golden) { const gd = GOLD(id); s = gd.slice(0, gd.indexOf('</defs>') + 7) + `<g filter="url(#gd${id})">${s}</g>`; }
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}">${s}</svg>`;
