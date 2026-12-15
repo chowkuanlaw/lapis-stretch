@@ -3,7 +3,7 @@
    that shows a kuih (and its CSS sizes, silhouettes and animations) works unchanged. Inside it, a 3D kuih is drawn on a
    <canvas> in a <foreignObject>; until that is ready the flat drawing shows, and it stays if 3D graphics are unavailable.
    - The body is the kuih's own outline from mascot.js: round kuih are solids (spun from the outline), pastries are puffed,
-     flat cakes are thick slabs. Its art, festive clothes and golden look are wrapped on as a texture.
+     flat cakes are thick slabs. food.js supplies the surface, relief and glaze.
    - Arms, legs and face use the same pose data as the drawing. Hats, held props, arrows and sparkles stay flat, on top.
    - One WebGL renderer per window draws every kuih in turn and copies each picture to its own canvas, so any number of
      kuih can be on screen. Still pictures are drawn once; only kuih that move (bob = true, a pose change, a stretch
@@ -27,6 +27,7 @@
     const T = () => window.THREE;
     return (loading = (T() ? Promise.resolve() : load('vendor/three.min.js'))
       .then(() => (T().SVGLoader ? null : load('vendor/SVGLoader.js')))
+      .then(() => window.LapisFood ? null : load('food.js'))
       .then(() => { init(); return api.ok(); }, () => false));
   };
   if (window.THREE && window.THREE.SVGLoader) api.want();   // already on the page (the previews load it themselves)
@@ -41,6 +42,7 @@
     const R = window.LapisRig, T3 = window.THREE;
 
     const S = 0.05;                                   // world units per drawing unit
+    const food = window.LapisFood(T3, S);
     const MAXW = 600, MAXH = 820;                     // largest picture drawn, in pixels (the egg dance is the biggest)
     // room at the sides of the drawing's frame for hands that reach past it (arm circles reach about 5 units out).
     // Kept small: the 3D picture lies over the page, and a wide one would cover the text next to the kuih.
@@ -64,9 +66,9 @@
         c.addEventListener('webglcontextlost', e => { e.preventDefault(); lost(); });
         scene = new T3.Scene();
         camera = new T3.PerspectiveCamera(15, 1, 1, 100);
-        scene.add(new T3.AmbientLight(0xffffff, 0.85));
-        const sun = new T3.DirectionalLight(0xffffff, 0.8); sun.position.set(-3, 6, 7); scene.add(sun);
-        const rim = new T3.DirectionalLight(0xffd6e0, 0.35); rim.position.set(5, 2, -4); scene.add(rim);
+        scene.add(new T3.AmbientLight(0xfff4ed, 0.42));
+        const sun = new T3.DirectionalLight(0xfff9ed, .94); sun.position.set(-3, 6, 7); scene.add(sun);
+        const rim = new T3.DirectionalLight(0xffecd1, 0.81); rim.position.set(5, 2, -4); scene.add(rim);
         grad = new T3.DataTexture(new Uint8Array([140, 200, 255]), 3, 1, T3.LuminanceFormat);
         grad.minFilter = grad.magFilter = T3.NearestFilter; grad.needsUpdate = true;
         const ink = new T3.Color(R.INK).convertSRGBToLinear();   // the output is sRGB, so this matches the drawing's ink
@@ -93,8 +95,8 @@
     const SOLID = {
       onde: { t: 'lathe' }, ladoo: { t: 'lathe' }, angku: { t: 'lathe', z: 0.62 }, putu: { t: 'lathe' }, huat: { t: 'lathe' },
       pinjaram: { t: 'lathe' }, putupiring: { t: 'lathe' }, pelita: { t: 'lathe' }, celorot: { t: 'lathe' }, kapit: { t: 'lathe' },
-      koci: { t: 'lathe', seg: 4 }, cincin: { t: 'torus', cy: 64, R: 24, r: 13 },
-      karipap: { t: 'pillow' }, apambalik: { t: 'pillow' }, vadai: { t: 'pillow', bev: 0.25 }
+      koci: { t: 'lathe', seg: 4, z: .56 }, cincin: { t: 'torus', cy: 64, R: 24, r: 13 },
+      karipap: { t: 'pillow' }, apambalik: { t: 'pillow' }, vadai: { t: 'torus', cy: 65, R: 23, r: 14 }, ketayap: { t: 'lathe' }
     };
     // The outline as path data (circles, ellipses and rounded rectangles rewritten as arcs).
     function silPaths(sil) {
@@ -145,11 +147,10 @@
     }
     // zAt(x, y): how far the front surface stands out at that point, so the face can sit on it
     function solidBody(sid, o) {
-      let geo, hull, zAt;
+      let geo, zAt;
       if (o.t === 'torus') {
         const y = (100 - o.cy) * S, inner = o.R - o.r, outer = o.R + o.r;
         geo = new T3.TorusGeometry(o.R * S, o.r * S, 24, 64); geo.translate(0, y, 0);
-        hull = new T3.TorusGeometry(o.R * S, o.r * S + 0.075, 24, 64); hull.translate(0, y, 0);
         const RR = o.R * S, rr = o.r * S;
         zAt = (x, yy) => { const dd = Math.hypot(x, yy - y) - RR; return Math.abs(dd) < rr ? Math.sqrt(rr * rr - dd * dd) : 0; };
         planarUV(geo, 1, 60, o.cy, (sx, sy) => {   // squeeze the ring's art band so neither edge smears
@@ -170,14 +171,50 @@
         };
         if (o.z) geo.scale(1, 1, o.z);
         geo.computeVertexNormals();
-        hull = inflate(geo, 0.075);
         if (o.seg === 4) { geo = geo.toNonIndexed(); geo.computeVertexNormals(); }   // flat pyramid faces
         planarUV(geo, 0.92, 60, (top + bot) / 2);
       }
-      return { geo, hull, zAt };
+      return { geo, zAt };
+    }
+    // A stack of individually rounded slices. Recess the seams slightly while
+    // keeping the broad front flush with the animated face.
+    function layerCake(edges, half) {
+      const positions = [], indices = [], steps = 36;
+      let ring = 0;
+      for (let layer=1; layer<edges.length; layer++) {
+        const top = edges[layer-1], bottom = edges[layer];
+        const profile = [[top,0,0],[top,half-2,14],[top+.5,half-.45,15.6],
+          [top+1.4,half,16],[bottom-1.4,half,16],[bottom-.5,half-.45,15.6],
+          [bottom,half-2,14],[bottom,0,0]];
+        for (const [y,w,d] of profile) {
+          for (let i=0; i<steps; i++) {
+            const a = i*2*Math.PI/steps, corner = Math.floor(i/9)*Math.PI/2+Math.PI/4;
+            const x = w ? Math.sign(Math.cos(corner))*(w-5)+5*Math.cos(a) : 0;
+            const z = d ? Math.sign(Math.sin(corner))*(d-5)+5*Math.sin(a) : 0;
+            const ripple = .24*Math.sin(.29*x+.18*z);
+            positions.push(x*S,(100-y+ripple)*S,z*S);
+            if (y===top && !w) continue;
+            const j=ring*steps+i, k=ring*steps+(i+1)%steps;
+            indices.push(j-steps,k-steps,j, j,k-steps,k);
+          }
+          ring++;
+        }
+      }
+      const geo = new T3.BufferGeometry();
+      geo.setAttribute('position',new T3.Float32BufferAttribute(positions,3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      planarUV(geo, .96, 60, 64);
+      return { geo };
     }
     function slabBody(sid, o) {
-      const K = R.KUIH[sid], paths = silPaths(K.sil).map(p => `<path d="${p.d}"${p.rule === 'evenodd' ? ' fill-rule="evenodd"' : ''}/>`).join('');
+      if (sid === 'lapis') return layerCake([18,30,42,54,66,78,90,102],28);
+      if (sid === 'serimuka') return layerCake([24,68,102],30);
+      if (sid === 'talam') return layerCake([30,49,102],33);
+      // Use one continuous core underneath the moulded petals and coils.
+      const radii = { tart: 29, bahulu: 30, jalebi: 21, murukku: 23, kuihjala: 28 };
+      const K = R.KUIH[sid], radius = radii[sid];
+      const paths = silPaths(radius ? `<circle cx="60" cy="65" r="${radius}"/>` : K.sil).map(p => `<path d="${p.d}"${p.rule === 'evenodd' ? ' fill-rule="evenodd"' : ''}/>`).join('');
       const data = new T3.SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">${paths}</svg>`);
       const flip = list => {   // to world units, dropping repeated points (a circle's start and end coincide) so the bevel can't spike
         const out = [];
@@ -195,14 +232,16 @@
       const m = Math.min(maxX - minX, maxY - minY), round = /^<(circle|ellipse)/.test(K.sil) || /^[^<]*<circle/.test(K.sil);
       let bev = holes ? m * 0.05 : (round ? m * 0.17 : Math.min(0.2, m * 0.1)), bevT = bev, dep = round ? m * 0.32 : 0.8;
       if (o && o.t === 'pillow') { bev = o.bev || m * 0.07; bevT = m * 0.22; dep = 0.1; }   // thick, with a small inset so sharp corners don't pinch
-      const make = grow => {
-        const g = new T3.ExtrudeGeometry(shapes, { depth: dep + 2 * grow, bevelEnabled: true, bevelThickness: bevT, bevelSize: bev, bevelOffset: -bev + grow, bevelSegments: 7, curveSegments: 16 });
-        g.translate(0, 0, -(dep + 2 * grow) / 2);
+      if (radius) { dep = 8*S; bev = bevT = 3*S; }
+      else if (!o) { dep = 20*S; bevT = 4*S; }
+      const make = () => {
+        const g = new T3.ExtrudeGeometry(shapes, { depth: dep, bevelEnabled: true, bevelThickness: bevT, bevelSize: bev, bevelOffset: -bev, bevelSegments: 7, curveSegments: 16 });
+        g.translate(0, 0, -(dep) / 2);
         return g;
       };
-      const geo = make(0);
+      const geo = make();
       planarUV(geo, holes ? 0.97 : 0.93, (minX + maxX) / 2 / S + 60, 100 - (minY + maxY) / 2 / S);
-      return { geo, hull: make(0.075) };
+      return { geo };
     }
     const SHAPES = {};
     function shape(sid) {
@@ -210,49 +249,33 @@
       const o = SOLID[sid], b = o && o.t !== 'pillow' ? solidBody(sid, o) : slabBody(sid, o);
       b.geo.computeBoundingBox();
       // the face sits on a patch that hugs the front of the body
-      const K = R.KUIH[sid], cy = 2 - (K.faceDy || 0) * S, pg = new T3.PlaneGeometry(60 * S, 60 * S, 14, 14), pp = pg.attributes.position;
+      const K = R.KUIH[sid], cy = 2 - (K.faceDy || 0) * S, pg = new T3.PlaneGeometry(60 * S, 60 * S, 40, 40), pp = pg.attributes.position;
       // round bodies: follow the surface; slabs and pastries have a flat front
       const flatZ = b.geo.boundingBox.max.z;
-      for (let i = 0; i < pp.count; i++) pp.setZ(i, (b.zAt ? Math.max(0, b.zAt(pp.getX(i), pp.getY(i) + cy)) : flatZ) + 0.012);
+      for (let i = 0; i < pp.count; i++) pp.setZ(i, (b.zAt ? Math.max(0, b.zAt(pp.getX(i), pp.getY(i) + cy)) : flatZ) + 0.033);
       pg.translate(0, cy, 0);
-      return (SHAPES[sid] = { geo: b.geo, hull: b.hull, face: pg, front: b.geo.boundingBox.max.z });
+      return (SHAPES[sid] = { geo: b.geo, zAt: b.zAt, face: pg, front: b.geo.boundingBox.max.z });
     }
 
-    /* ---------- pictures: the kuih's art as a texture, and its faces ---------- */
+    /* ---------- clothing overlays shared across colour variants ---------- */
     function picture(svg) {
       return new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
     }
-    const ARTS = {};
-    function art(sid, outfit, golden) {
-      const key = sid + '|' + (outfit || '') + '|' + (golden ? 1 : 0);
-      if (!ARTS[key]) ARTS[key] = picture(R.artSVG(sid, outfit, golden, 512)).then(img => {
-        const c = document.createElement('canvas'); c.width = c.height = 512;
-        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
-        const tex = t => { t.encoding = T3.sRGBEncoding; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); return t; };
-        return { front: tex(new T3.CanvasTexture(c)), back: tex(new T3.CanvasTexture(backOf(x))) };
-      });
-      return ARTS[key];
-    }
-    // The back of a kuih: each row of its art averaged into one colour, so layers and bands carry round
-    // but the front's details (shine, buttons, a pattern's face) don't show through mirrored.
-    function backOf(x) {
-      const d = x.getImageData(0, 0, 512, 512).data, out = document.createElement('canvas'); out.width = 4; out.height = 512;
-      const o = out.getContext('2d'), rows = [];
-      for (let y = 0; y < 512; y++) {
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let q = 0; q < 512; q += 2) {
-          const i = (y * 512 + q) * 4;
-          if (d[i + 3] < 200 || (d[i] < 70 && d[i + 1] < 70 && d[i + 2] < 70)) continue;   // skip empty space and the ink outline
-          r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
-        }
-        rows.push(n > 3 ? [r / n, g / n, b / n] : null);
+    const clothes = new Map();
+    function art(sid, outfit) {
+      const key = outfit ? sid + '|' + outfit : '';
+      if (!clothes.has(key)) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = outfit ? 512 : 1;
+        const image = outfit ? picture(R.artSVG(sid, outfit, false, 512, true)) : Promise.resolve(null);
+        clothes.set(key, image.then(img => {
+          if (img) canvas.getContext('2d').drawImage(img, 0, 0);
+          const texture = new T3.CanvasTexture(canvas);
+          texture.encoding = T3.sRGBEncoding;
+          return texture;
+        }));
       }
-      let last = null;
-      for (let y = 0; y < 512; y++) if (rows[y]) last = rows[y]; else rows[y] = last;
-      last = null;
-      for (let y = 511; y >= 0; y--) if (rows[y]) last = rows[y]; else rows[y] = last;
-      rows.forEach((c, y) => { o.fillStyle = c ? `rgb(${c.map(Math.round).join(',')})` : '#888'; o.fillRect(0, y, 4, 1); });
-      return out;
+      return clothes.get(key);
     }
 
     /* ---------- festive hats, in 3D ----------
@@ -432,17 +455,6 @@
       return FACES[key].img;
     }
 
-    function bodyMaterial(t) {
-      const m = new T3.MeshToonMaterial({ map: t.front, gradientMap: grad });
-      m.onBeforeCompile = sh => {
-        sh.uniforms.backMap = { value: t.back };
-        sh.vertexShader = 'varying float vObjZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vObjZ = position.z;');
-        sh.fragmentShader = 'uniform sampler2D backMap;\nvarying float vObjZ;\n' + sh.fragmentShader.replace('#include <map_fragment>',
-          'vec4 texelColor = mix(texture2D(backMap, vUv), texture2D(map, vUv), smoothstep(-0.12, 0.12, vObjZ));\n  texelColor = mapTexelToLinear(texelColor);\n  diffuseColor *= texelColor;');
-      };
-      return m;
-    }
-
     /* ---------- a kuih character, one per kuih + outfit + golden look, shared by all its pictures ---------- */
     function limb(foot) {
       const g = new T3.Group(), segs = [], joints = [], end = new T3.Mesh(endGeo, inkMat);
@@ -457,8 +469,8 @@
     function character(sid, outfit, golden) {
       const key = sid + '|' + (outfit || '') + '|' + (golden ? 1 : 0);
       if (!CHARS[key]) {
-        const c = CHARS[key] = { key, sid, outfit, ready: false };
-        art(sid, outfit, golden).then(tex => { c.tex = tex; wake(); }, () => { c.failed = true; });
+        const c = CHARS[key] = { key, sid, outfit, golden, ready: false };
+        art(sid, outfit).then(tex => { c.tex = tex; wake(); }, () => { c.failed = true; });
       }
       return CHARS[key];
     }
@@ -467,9 +479,9 @@
       c.root = new T3.Group(); c.body = new T3.Group(); c.squash = new T3.Group();
       c.body.matrixAutoUpdate = false;
       c.root.add(c.body); c.body.add(c.squash);
-      c.squash.add(new T3.Mesh(sh.geo, bodyMaterial(c.tex)));
+      c.squash.add(new T3.Mesh(sh.geo, food.material(sid, c.tex, c.golden)));
       const hat = hat3d(c.outfit, sid, sh); if (hat) c.squash.add(hat);
-      c.squash.add(new T3.Mesh(sh.hull, outlineMat));
+      c.squash.add(food.dress(sid, sh, c.golden, c.outfit));
       c.fc = document.createElement('canvas'); c.fc.width = c.fc.height = 256; c.fx = c.fc.getContext('2d');
       c.ftex = new T3.CanvasTexture(c.fc); c.ftex.encoding = T3.sRGBEncoding; c.shown = '';
       c.squash.add(new T3.Mesh(sh.face, new T3.MeshBasicMaterial({ map: c.ftex, transparent: true, depthWrite: false })));
@@ -505,13 +517,17 @@
       let o = 0;
       for (let l = 0; l < 2; l++) {
         const a = three(arms[l]), dx = a[0][0] < 60 ? -d : d;
-        for (let q = 0; q < 3; q++) { T[o++] = a[q][0] + dx; T[o++] = a[q][1]; T[o++] = q ? fz : 0; }
+        // Clear the flared base of the leaf pyramid.
+        for (let q = 0; q < 3; q++) {
+          const spread = v.sid === 'koci' && !p.front ? (l ? 1 : -1) * q * 7 : 0;
+          T[o++] = a[q][0] + dx + spread; T[o++] = a[q][1]; T[o++] = q ? fz : 0;
+        }
       }
       for (let l = 0; l < 2; l++) { const a = three(legs[l]); for (let q = 0; q < 3; q++) { T[o++] = a[q][0]; T[o++] = a[q][1]; T[o++] = 0; } }
       const M = mul(mul(TO_W, svgMatrix(p.body)), FROM_W), sx = Math.hypot(M[0], M[1]) || 1;
       T[36] = M[4]; T[37] = M[5]; T[38] = Math.atan2(M[1], M[0]); T[39] = sx; T[40] = (M[0] * M[3] - M[1] * M[2]) / sx;
       T[41] = 0; T[42] = 0; T[43] = 0;
-      v.face = p.face || ''; v.mouth = p.mouth || v.K.mouth;
+      v.face = p.face || ''; v.mouth = v.sid === 'cincin' ? 'none' : p.mouth || v.K.mouth;
       // what the right hand holds: the pose's own prop wins over a festive one (as in the drawing)
       v.prop = p.prop || (!p.front && OUTFIT_PROP[v.outfit]) || null;
     }
@@ -556,7 +572,7 @@
       c.squash.scale.set(sw, sy, sw);
       const bob = live ? 0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 2.6) : 0;   // the drawing's gentle bob, every 2.6 s
       c.root.position.set(0, bob * 3 * S, 0);
-      c.root.rotation.set(v.lookY * 0.2, (v.sway && live && !v.lookTX ? Math.sin(t * 0.7) * 0.16 : 0) + v.yaw + v.lookX * 0.45, bob * -0.026);
+      c.root.rotation.set(.14 + v.lookY * 0.2, -.23 + (v.sway && live && !v.lookTX ? Math.sin(t * 0.7) * 0.16 : 0) + v.yaw + v.lookX * 0.45, bob * -0.026);
       // hats, props and arrows are flat, so they fade out while the kuih is turned away and come back as it faces you
       const away = Math.abs(Math.atan2(Math.sin(v.yaw), Math.cos(v.yaw))), fade = away < 0.45 ? '' : String(Math.max(0, 1 - (away - 0.45) / 0.35));
       if (v.fade !== fade) { v.fade = fade; v.svg.querySelectorAll('.k3over,.k3under').forEach(g => { g.style.opacity = fade; }); }
@@ -790,3 +806,4 @@
     };
   }
 })();
+
