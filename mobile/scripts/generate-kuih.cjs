@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const sharp = require('sharp');
 const { KUIH, EX } = require('../src/shared/data.js');
 const poses = ['idle', ...EX.map(e => e.pose)];
-const columns = 5, rows = Math.ceil(poses.length / columns);
+const columns = 7, rows = Math.ceil(poses.length / columns);
 const destination = path.resolve(__dirname, '../assets/kuih');
 const renderer = path.resolve(__dirname, '../../renderer');
 const width = 240, height = 293;
@@ -24,7 +24,7 @@ async function generate(browser) {
   await page.addStyleTag({ content: `
     html,body { margin:0; background:transparent; overflow:hidden }
     body { display:grid; grid-template-columns:repeat(${columns},${width}px) }
-    svg.lapis { width:${width}px; height:${height}px; display:block }
+    svg.lapis { width:${width}px; height:${height}px; display:block; overflow:hidden }
   ` });
   if (!await page.evaluate(() => window.lapis3d.want())) throw Error('WebGL unavailable');
   const lines = [

@@ -332,7 +332,10 @@
   const Data = isNode ? require('./data.js') : root.LapisData;
   ['zh', 'ta'].forEach(l => {
     let pack = null;
-    try { pack = isNode ? require('./lang-' + l + '.js') : (root.LapisLang || {})[l]; } catch (e) { pack = null; }
+    // These optional language packs ship with desktop only. Metro cannot
+    // resolve computed require paths, so use Node's module loader on desktop.
+    if (isNode && typeof module.require !== 'function') return;
+    try { pack = isNode ? module.require('./lang-' + l + '.js') : (root.LapisLang || {})[l]; } catch (e) { pack = null; }
     if (!pack || !pack.STR) return;
     STR[l] = pack.STR; LANGS.push(l);
     if (!Data) return;

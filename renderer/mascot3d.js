@@ -517,10 +517,17 @@
       let o = 0;
       for (let l = 0; l < 2; l++) {
         const a = three(arms[l]), dx = a[0][0] < 60 ? -d : d;
+        // Static wrist and twist poses cross below the smile. Keep live motion data intact.
+        const across = !l && (p === R.resolve('wrist', v.sid) || p === R.resolve('twist', v.sid));
+        const elbowY = 74 + (v.K.faceDy || 0);
         // Clear the flared base of the leaf pyramid.
         for (let q = 0; q < 3; q++) {
-          const spread = v.sid === 'koci' && !p.front ? (l ? 1 : -1) * q * 7 : 0;
-          T[o++] = a[q][0] + dx + spread; T[o++] = a[q][1]; T[o++] = q ? fz : 0;
+          const spread = v.sid === 'koci' && arms[l] === R.IDLE_ARMS[l] && !p.front ? (l ? 1 : -1) * q * 7 : 0;
+          const x = across && q === 1 ? 30 + dx : a[q][0] + dx + spread;
+          // Wide pastries extend past the frame during arm circles.
+          T[o++] = Math.max(-2, Math.min(122, x));
+          T[o++] = across && q ? elbowY - (q === 2 && a[2][0] > 90 ? 12 : 0) : a[q][1];
+          T[o++] = q ? (across ? (v.front + 0.23) / S : fz) : 0;
         }
       }
       for (let l = 0; l < 2; l++) { const a = three(legs[l]); for (let q = 0; q < 3; q++) { T[o++] = a[q][0]; T[o++] = a[q][1]; T[o++] = 0; } }

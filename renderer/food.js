@@ -166,6 +166,24 @@ window.LapisFood = function (T, scale) {
         return [x,y,depth(x,y)-.32, rice?2.1:1.3,1,.9,random01()*tau];
       });
     }
+    // Small toppings follow the surface so that turning the rig reveals their thickness.
+    if (id==='ladoo' || id==='vadai') {
+      const sweet = id==='ladoo';
+      beads(sweet ? 0x92a53e : 0x46622b, sweet ? 12 : 24, (_,a) => {
+        const r = 24+random01()*6, x = r*cos(a), y = 66-r*sin(a);
+        const z = depth(x,y);
+        if (z < 2 || (Math.abs(x)<20 && y>50 && y<80)) return;
+        return [x,y,z,2.6,1.05,.84,a+.6];
+      });
+    }
+    if (id==='putupiring' || id==='putu') {
+      const top = id==='putu' ? 30 : 42;
+      beads(0xfff9e7,90,(_,a)=>{
+        const y = top+1+random01()*6;
+        const r = depth(0,y);
+        return [r*sin(a),y,r*cos(a),1.8,.63,.8,a*3,a];
+      });
+    }
     if (id==='karipap') beads(0xe2993e,32,i=>{
       const a = Math.PI*(i+.5)/32;
       return [36*cos(a),101-69*sin(a),5,5,3.2,4,a+.65];
