@@ -74,6 +74,7 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+const focusedOn = (w, sel) => w.evaluate(q => { const a = document.activeElement; return a.matches(q) ? 'yes' : `no, on ${a.tagName} ${a.id || a.className}`; }, sel);
 test('keyboard only: the sidebar and the stretch switches work without a mouse', async () => {
   const L = await launch({ onboarded: true, firstRun: false, workOn: false, seenVersion: require('../../package.json').version });
   try {
@@ -85,8 +86,34 @@ test('keyboard only: the sidebar and the stretch switches work without a mouse',
     await sw.focus();
     await w.keyboard.press('Space');
     await w.locator('[data-exon="wrist"][aria-checked="false"]').waitFor({ timeout: 3000 });
+    // the cards are drawn again after each change: the focus must stay on the switch, so a second Space (without focusing again) turns it back on
+    assert.equal(await focusedOn(w, '[data-exon="wrist"]'), 'yes', 'after turning it off');
+    await w.keyboard.press('Space');
+    await w.locator('[data-exon="wrist"][aria-checked="true"]').waitFor({ timeout: 3000 });
+    assert.equal(await focusedOn(w, '[data-exon="wrist"]'), 'yes', 'after turning it back on');
     // every switch has a readable name for a screen reader
     const names = await w.locator('[data-exon]').evaluateAll(n => n.map(x => (x.getAttribute('aria-labelledby') || '').split(' ').map(id => (document.getElementById(id) || {}).textContent || '').join(' ').trim()));
     assert.ok(names.length >= 9 && names.every(n => n.length > 8), 'switches are named: ' + names.join(' | '));
+  } finally { await L.close(); }
+});
+
+test('keyboard only: "different stretch" keeps the focus when the reminder card is drawn again', async () => {
+  const L = await launch({ onboarded: true, firstRun: false, workOn: false, seenVersion: require('../../package.json').version });
+  try {
+    const w = await win(L.app, 'main');
+    await w.locator('#heroActions .work-only[data-act="now"]').click();
+    const pop = await win(L.app, 'popup');
+    // the same card is on the Today page and in the pop-up
+    for (const [v, name] of [[w, 'Today page'], [pop, 'pop-up']]) {
+      const btn = '#card [data-act="different"]';
+      await v.locator(btn).waitFor({ timeout: 5000 });
+      await v.locator(btn).focus();
+      for (const nth of ['first', 'second']) { // without focusing again: the second press only works if focus was kept
+        const before = await v.locator('#card h3').textContent();
+        await v.keyboard.press('Enter');
+        await v.waitForFunction(t => document.querySelector('#card h3').textContent !== t, before, { timeout: 3000 });
+        assert.equal(await focusedOn(v, btn), 'yes', `${name}, ${nth} press`);
+      }
+    }
   } finally { await L.close(); }
 });

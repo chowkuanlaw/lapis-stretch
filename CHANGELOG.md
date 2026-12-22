@@ -7,6 +7,7 @@
 - **Festive outfits refitted.** Hats sit on each kuih's head and clothes follow its shape. For Merdeka, your kuih holds the flag up high.
 - The phone app's pictures use the new kuih too.
 - Classic 2D is unchanged: turn off **3D kuih** in Settings, and PCs without 3D graphics still get the flat drawings.
+- **Keyboard use, stretches.** Turning a stretch on or off, or choosing **Different stretch**, no longer loses the button you are on.
 - **PCs without 3D graphics really do keep the flat drawings.** On Windows, Lapis could draw 3D kuih with the processor instead, which is slow and uses more battery. It now checks for this.
 - **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
 
