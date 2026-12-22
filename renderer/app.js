@@ -1247,17 +1247,12 @@
   // Build the window again (3D just became available, or the language or kuih style changed). The button the keyboard
   // is on and the scroll position are put back, so someone without a mouse doesn't lose their place.
   function redraw() {
-    const a = document.activeElement, c = $('#content'), top = c ? c.scrollTop : 0;
-    let sel = '', nth = 0;
-    if (a && a !== root && root.contains(a)) {
-      sel = a.id ? '#' + CSS.escape(a.id) : a.tagName + [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
-      nth = [...root.querySelectorAll(sel)].indexOf(a);
-    }
-    cardKey = ''; heroKey = ''; kuihKey = ''; comingKey = ''; wPoseKey = ''; noticeKey = '';
-    B[0](); B[1]();
-    if (top) $('#content').scrollTop = top;
-    const n = sel && root.querySelectorAll(sel)[nth];
-    if (n) n.focus({ preventScroll: true });
+    const c = $('#content'), top = c ? c.scrollTop : 0;
+    keepFocus(root, () => {
+      cardKey = ''; heroKey = ''; kuihKey = ''; comingKey = ''; wPoseKey = ''; noticeKey = '';
+      B[0](); B[1]();
+      if (top) $('#content').scrollTop = top;
+    });
   }
   function onState(s) {
     if (!s) return;
