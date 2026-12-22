@@ -88,6 +88,20 @@
   }
   api.onChime(chime);
 
+  // Draw part of the window again. draw() replaces every control in the box, so the keyboard focus is put back on the new
+  // copy of the one that had it: the control with the same id, or the same data- attributes and place among its twins.
+  function keepFocus(box, draw) {
+    const el = document.activeElement;
+    if (!el || el === box || !box.contains(el)) { draw(); return; }
+    const same = el.id ? '#' + CSS.escape(el.id)
+      : el.tagName + [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+    const nth = [...box.querySelectorAll(same)].indexOf(el);
+    const focusVisible = el.matches(':focus-visible');   // no focus ring after a mouse click
+    draw();
+    const now = box.querySelectorAll(same)[nth];
+    if (now) now.focus({ focusVisible, preventScroll: true });
+  }
+
   /* ---------- shared reminder card ---------- */
   const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function cardHTML(compact) {
@@ -125,7 +139,7 @@
     if (st.mode === 'due' && !cardKey.startsWith('due')) howOpen = false;
     cardKey = key;
     el.className = 'card pop' + (st.mode === 'due' ? ' due' : '') + (st.golden && st.mode !== 'waiting' ? ' gold' : '');
-    el.innerHTML = cardHTML(compact);
+    keepFocus(el, () => { el.innerHTML = cardHTML(compact); });
     const d = el.querySelector('#howto');
     if (d) d.addEventListener('toggle', () => { howOpen = d.open; });
     tickCard(el);
@@ -136,11 +150,12 @@
   // Stretches page (1.13.0): each stretch can be left out of your reminders; at least one stays on.
   function renderLib() {
     const off = st.exOff || [], onCount = EX.filter(e => CYCLE.includes(e.id) && !off.includes(e.id)).length;
-    $('#lib').innerHTML = EX.map(e => {
+    const html = EX.map(e => {
       const on = !off.includes(e.id), last = on && onCount <= 1;
       return `<div class="excard${on ? '' : ' off'}"><button type="button" class="exgo" data-ex="${e.id}"><div class="mini">${lapis(e.pose, doing(e))}</div><b>${exName(e)}</b><span>${tx(e, 'dose')}</span><small>${tx(e, 'cue')}</small></button>` +
         `<div class="exon"><span id="exl-${e.id}">${T('str.inRem')}</span><button class="switch sm" role="switch" type="button" aria-labelledby="exl-${e.id} exn-${e.id}" aria-checked="${on}" data-exon="${e.id}"${last ? ` aria-disabled="true" title="${esc(T('str.lastOn'))}"` : ''}></button><span class="sr" id="exn-${e.id}">${exName(e)}</span></div></div>`;
     }).join('');
+    keepFocus($('#lib'), () => { $('#lib').innerHTML = html; });
   }
   function reduceMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   let moveRaf = 0, moveT0 = 0, moveLast = 0;
