@@ -177,6 +177,49 @@ test('keyboard: the window keeps your place when it is drawn again', async () =>
   } finally { await L.close(); }
 });
 
+const focused = (w, sel) => w.evaluate(q => { const a = document.activeElement; return a.matches(q) ? 'yes' : `no, on ${a.tagName} ${a.id || a.className}`; }, sel);
+test('keyboard focus stays on the sidebar button when 3D becomes ready', async () => {
+  const L = await launch(settled, null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    // Start the page again with the 3D library held back, so the button always gets the focus before 3D is ready, on fast and slow machines.
+    await w.addInitScript(() => {
+      const append = Node.prototype.appendChild;
+      const go = new Promise(ok => { window.__load3d = ok; });
+      Node.prototype.appendChild = function (el) {
+        if (el.tagName !== 'SCRIPT' || !/three/.test(el.src)) return append.call(this, el);
+        window.__held3d = true; go.then(() => append.call(this, el)); return el;
+      };
+    });
+    await w.reload();
+    const btn = '.nav-item[data-page="stretches"]';
+    await w.locator(btn).focus();
+    await w.waitForFunction(() => window.__held3d);
+    assert.equal(await w.locator('svg.k3on').count(), 0, '3D is not ready yet');
+    assert.equal(await focused(w, btn), 'yes');
+    await w.evaluate(() => window.__load3d());
+    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
+    assert.equal(await focused(w, btn), 'yes', 'focus is still on the button once the kuih are 3D');
+    await w.keyboard.press('Enter');
+    await assert.doesNotReject(w.locator(btn + '[aria-current="page"]').waitFor({ timeout: 3000 }), 'Enter opens the page');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
+test('keyboard focus stays on the welcome screen when the language is changed there', async () => {
+  // Settings has the same language buttons, earlier in the page: focus must not jump to those.
+  const L = await launch(null); // a brand-new user
+  try {
+    const w = await L.view('main');
+    const ms = '#onboard [data-set="lang"][data-sval="ms"]';
+    await w.locator(ms).focus();
+    await w.keyboard.press('Enter');
+    await w.locator(ms + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
+    assert.equal(await focused(w, ms), 'yes');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
 test('3D kuih: drag one to spin it; a drag is not a click, a click still is', async () => {
   const L = await launch(Object.assign({}, settled, { collect: false }), null, SOFT_3D);
   try {
