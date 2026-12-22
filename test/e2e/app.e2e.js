@@ -15,6 +15,9 @@ const { _electron: electron } = require('playwright');
 const ROOT = path.join(__dirname, '..', '..');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+// Playwright 1.66 turns on Chromium's software 3D in every app it starts, which no real PC without 3D graphics has,
+// so tests that don't ask for 3D switch it off.
+const NO_3D = ['--disable-software-rasterizer'];
 async function launch(state, extraEnv, extraArgs) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lapis-e2e-'));
   const dir = path.join(home, 'Lapis');
@@ -22,7 +25,7 @@ async function launch(state, extraEnv, extraArgs) {
   if (state) fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(state));
   const env = Object.assign({}, process.env, { XDG_CONFIG_HOME: home }, extraEnv || {});
   delete env.NODE_OPTIONS; // Electron refuses some Node options (e.g. --use-openssl-ca)
-  const app = await electron.launch({ args: [ROOT, '--no-sandbox', ...(extraArgs || [])], env, timeout: 60000 });
+  const app = await electron.launch({ args: [ROOT, '--no-sandbox', ...(extraArgs || NO_3D)], env, timeout: 60000 });
   const errors = [];
   const watch = page => {
     page.on('pageerror', e => errors.push(String(e && e.message || e)));
