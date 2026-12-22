@@ -24,7 +24,8 @@ async function generate(browser) {
   await page.addStyleTag({ content: `
     html,body { margin:0; background:transparent; overflow:hidden }
     body { display:grid; grid-template-columns:repeat(${columns},${width}px) }
-    svg.lapis { width:${width}px; height:${height}px; display:block; overflow:hidden }
+    body > div { width:${width}px; height:${height}px; display:grid; place-items:center; overflow:hidden }
+    svg.lapis { width:${Math.floor(width * 136 / 148)}px; height:${Math.floor(height * 136 / 148)}px; display:block; overflow:visible } /* room for wide hands */
   ` });
   if (!await page.evaluate(() => window.lapis3d.want())) throw Error('WebGL unavailable');
   const lines = [
@@ -40,7 +41,7 @@ async function generate(browser) {
     }, { id, poses });
     await page.waitForFunction(n => {
       const rendered = [...document.querySelectorAll('.k3on')];
-      return rendered.length === n && rendered.every(svg => svg.__k3.ch.shown && !svg.__k3.dirty);
+      return rendered.length === n && rendered.every(svg => svg.__k3.shown && !svg.__k3.dirty);
     }, poses.length);
     if (errors.length) throw Error(errors.join('\n'));
     const png = await page.screenshot({ omitBackground: true });
