@@ -10,6 +10,7 @@
 - **PCs without 3D graphics really do keep the flat drawings.** On Windows, Lapis could draw 3D kuih with the processor instead, which is slow and uses more battery. It now checks for this.
 - **3D kuih can be turned back on.** After turning off **3D kuih** and restarting Lapis, the switch was missing from Settings > Display. It now always shows on PCs that can draw 3D.
 - **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
+- **Keyboard use.** Lapis no longer loses the button you're on when the 3D kuih finish loading, or when you switch 3D kuih or the language.
 
 ## 1.14.0 (2026-11-15)
 
