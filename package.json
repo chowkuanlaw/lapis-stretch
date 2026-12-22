@@ -23,8 +23,8 @@
     "koffi": "3.5.0"
   },
   "devDependencies": {
-    "axe-core": "^4.10.2",
-    "electron": "45.2.3",
+    "axe-core": "^4.14.1",
+    "electron": "45.1.0",
     "electron-builder": "26.18.1",
     "playwright": "1.66.0"
   },
