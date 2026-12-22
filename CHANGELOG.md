@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.0 (2026-12-22)
 
 - **All 28 kuih rebuilt in 3D.** Each one is a newly sculpted model, with details you can see up close: grated coconut, rice grains, pastry crimps, leaf folds and cake crumb. They have rounded arms and legs that bend, hands, shoes, and glossy 3D eyes and smiles.
 - **Every stretch refitted.** Arms go around each kuih's own shape and stay below its smile, in all 13 stretches and when drinking water.
@@ -9,7 +9,7 @@
 - Classic 2D is unchanged: turn off **3D kuih** in Settings, and PCs without 3D graphics still get the flat drawings.
 - **PCs without 3D graphics really do keep the flat drawings.** On Windows, Lapis could draw 3D kuih with the processor instead, which is slow and uses more battery. It now checks for this.
 - **3D kuih can be turned back on.** After turning off **3D kuih** and restarting Lapis, the switch was missing from Settings > Display. It now always shows on PCs that can draw 3D.
-- **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
+- **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode, and the text on pink buttons is easier to read in Dark mode.
 - **Keyboard use.** Lapis no longer loses the button you're on when the 3D kuih finish loading, when you switch 3D kuih or the language, when you turn a stretch on or off, or when you choose **Different stretch**.
 
 ## 1.14.0 (2026-11-15)
