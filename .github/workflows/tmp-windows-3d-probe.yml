@@ -1,0 +1,31 @@
+name: Temporary Windows 3D probe
+on:
+  push:
+    branches: [claude/serene-newton-lhsfmb]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - shell: bash
+        run: |
+          [ -f node_modules/electron/dist/electron.exe ] || node node_modules/electron/install.js
+          mkdir old && git archive 928b213 renderer | tar -x -C old
+          for r in old/renderer renderer; do
+            echo "== $r"
+            timeout 60 node_modules/electron/dist/electron.exe .github/probe/win-3d-probe.cjs --renderer=$r 2>&1 | tee out.txt || true
+            grep -q '^PROBE {' out.txt
+          done
