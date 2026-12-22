@@ -110,6 +110,7 @@ dialog.malay{--stage:#DDF1DF}dialog.chinese{--stage:#FFE0EA}dialog.indian{--stag
 .doll{width:min(230px,70%);position:relative;z-index:1}
 .doll .lapis{width:100%}
 .doll.hop{animation:hop .7s ease}
+.doll.flip{scale:-1 1}
 .shadow{width:120px;height:14px;border-radius:50%;background:rgba(60,30,20,.16);margin-top:-12px}
 .timer{font:700 15px var(--f-display);color:var(--pandan);background:var(--paper);border-radius:99px;padding:2px 14px;margin-top:8px}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}

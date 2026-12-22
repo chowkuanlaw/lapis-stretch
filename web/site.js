@@ -1,7 +1,7 @@
-/* Kampung Kuih. Uses the app's own kuih engine: data.js, mascot.js and mascot3d.js from renderer/. */
+/* Kampung Kuih. Uses the app's own kuih engine (data.js, mascot.js and mascot3d.js from renderer/) and its dance songs. */
 (function () {
   'use strict';
-  const D = window.LapisData, S = window.KUIH_STORIES, L3 = window.lapis3d;
+  const D = window.LapisData, S = window.KUIH_STORIES, L3 = window.lapis3d, SONGS = window.LapisSongs;
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fest = D.festivalOn(new Date());
@@ -18,7 +18,7 @@
   }
 
   /* ---------- little sounds and confetti ---------- */
-  let audio = null, soundOn = false;
+  let audio = null, soundOn = false, muted = false;   // muted: the visitor switched sound off
   function boop(...notes) {
     if (!soundOn) return;
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -88,7 +88,7 @@
   /* ---------- the story card ---------- */
   const dlg = $('#story'), doll = $('#doll');
   let cur = null, outfit = fest ? fest.id : null, timers = [], raf = 0;
-  const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); raf = 0; $('#timer').hidden = true; if (use3d) L3.turn(doll, 0); };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); raf = 0; $('#timer').hidden = true; SONGS.stop(); doll.classList.remove('flip'); if (use3d) L3.turn(doll, 0); };
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const show = (pose, live) => draw(doll, pose, cur, outfit, live);
   function say(text) { const b = $('#bubble'); b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -115,11 +115,23 @@
 
   const ACT = {
     wave() { show('wave', true); say(S[cur].hi); boop(659, 880); later(2000, () => show('idle', true)); },
+    // The same dance as in the app: each group has its own song and moves, 16 beats of half a second
     dance() {
-      say('Jom menari!');
-      const steps = ['wingsUp', 'wingsDown', 'wingsUp', 'wingsDown', 'mudraL', 'mudraR', 'horse', 'kick', 'salute', 'cheer'];
-      steps.forEach((p, i) => later(i * 420, () => { show(p, true); boop([523, 587, 659, 784][i % 4]); if (use3d && i === 7) L3.twirl(doll, 1); }));
-      later(steps.length * 420 + 200, () => { show('idle', true); say('Fuh, penat! Hehe.'); });
+      const style = fest && (fest.id === 'merdeka' || fest.id === 'malaysiaday') ? 'merdeka' : D.KUIH_BY[cur].group;
+      const dance = SONGS.DANCES[style];
+      say(dance.title);
+      if (!muted) { setSound(true); SONGS.play(style); }
+      const beat = i => {
+        show(dance.moves[i % dance.moves.length], false);
+        if (calm) return;
+        const side = Math.floor(i / dance.flipEvery) % 2 === 1;
+        if (!use3d) { doll.classList.toggle('flip', side); return; }
+        L3.turn(doll, side ? 0.4 : -0.4);
+        if (i % 4 === 3) L3.twirl(doll, side ? -1 : 1);
+      };
+      beat(0);
+      for (let i = 1; i < 16; i++) later(i * 500, () => beat(i));
+      later(8000, () => { stop(); show('idle', true); say('Fuh, penat! Hehe.'); });
     },
     stretch() {
       const ex = D.BY[S[cur].move], move = window.lapisMove(ex.id), T = 12, t0 = performance.now();
@@ -207,9 +219,8 @@
   function setNight(on) { document.body.classList.toggle('night', on); $('#night').setAttribute('aria-pressed', on); $('#night').innerHTML = icon(on ? 'sun' : 'moon'); }
   $('#night').addEventListener('click', () => { const on = !document.body.classList.contains('night'); setNight(on); save('kk.night', on); });
   setNight(read('kk.night', window.matchMedia('(prefers-color-scheme: dark)').matches));
-  $('#sound').addEventListener('click', () => {
-    soundOn = !soundOn; $('#sound').setAttribute('aria-pressed', soundOn); $('#sound').innerHTML = icon(soundOn ? 'sound-on' : 'sound-off'); boop(523, 784);
-  });
+  function setSound(on) { soundOn = on; $('#sound').setAttribute('aria-pressed', on); $('#sound').innerHTML = icon(on ? 'sound-on' : 'sound-off'); }
+  $('#sound').addEventListener('click', () => { muted = soundOn; setSound(!soundOn); boop(523, 784); });
 
   count();
   // 3D kuih where the device can draw them, the flat drawings everywhere else
