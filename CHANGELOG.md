@@ -9,7 +9,7 @@
 - Classic 2D is unchanged: turn off **3D kuih** in Settings, and PCs without 3D graphics still get the flat drawings.
 - **PCs without 3D graphics really do keep the flat drawings.** On Windows, Lapis could draw 3D kuih with the processor instead, which is slow and uses more battery. It now checks for this.
 - **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
-- **Keyboard use.** The button you are on keeps the focus when the 3D kuih appear just after Lapis opens, and when you change the language or switch 3D kuih on or off.
+- **Keyboard use.** Lapis no longer loses the button you're on when the 3D kuih finish loading, or when you switch 3D kuih or the language.
 
 ## 1.14.0 (2026-11-15)
 

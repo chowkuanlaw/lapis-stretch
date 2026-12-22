@@ -153,8 +153,30 @@ test('3D kuih: drawn on every page, and Classic 2D in Settings switches them bac
   } finally { await L.close(); }
 });
 
-// The window is built again when 3D is ready, when the language changes and when 3D is switched on or off.
-// The control being used with the keyboard must still have the focus afterwards.
+// Turning 3D on or off, and changing the language, builds the whole window again. Someone using only the keyboard must
+// not be thrown back to the top of the page each time.
+test('keyboard: the window keeps your place when it is drawn again', async () => {
+  const L = await launch(settled, null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
+    await w.locator('.nav-item[data-page="settings"]').click();
+    await w.locator('[data-stab="display"]').click();
+    const at = async (sel, name) => {
+      await w.locator(sel).focus();
+      const top = await w.evaluate(() => { const c = document.querySelector('#content'); c.scrollTop = 40; window.oldShell = document.querySelector('.shell'); return c.scrollTop; });
+      assert.ok(top > 0, 'the page is long enough to scroll');
+      await w.keyboard.press('Space');
+      await w.waitForFunction(() => document.querySelector('.shell') !== window.oldShell, null, { timeout: 5000 });
+      assert.ok(await w.locator(sel).evaluate(e => e === document.activeElement), name + ': still on the same button');
+      assert.equal(await w.evaluate(() => document.querySelector('#content').scrollTop), top, name + ': still scrolled to the same place');
+    };
+    await at('#page-settings .switch[data-set="kuih3d"]', 'Classic 2D');
+    await at('#page-settings [data-set="lang"][data-sval="ms"]', 'language');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
 const focused = (w, sel) => w.evaluate(q => { const a = document.activeElement; return a.matches(q) ? 'yes' : `no, on ${a.tagName} ${a.id || a.className}`; }, sel);
 test('keyboard focus stays on the sidebar button when 3D becomes ready', async () => {
   const L = await launch(settled, null, SOFT_3D);
@@ -184,35 +206,16 @@ test('keyboard focus stays on the sidebar button when 3D becomes ready', async (
   } finally { await L.close(); }
 });
 
-test('keyboard focus stays on the control when the language or 3D kuih is switched', async () => {
-  const L = await launch(settled, null, SOFT_3D);
+test('keyboard focus stays on the welcome screen when the language is changed there', async () => {
+  // Settings has the same language buttons, earlier in the page: focus must not jump to those.
+  const L = await launch(null); // a brand-new user
   try {
     const w = await L.view('main');
-    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
-    await w.locator('.nav-item[data-page="settings"]').click();
-    await w.locator('[data-stab="display"]').click();
-    const lang = l => `#page-settings [data-set="lang"][data-sval="${l}"]`;
-    for (const l of ['ms', 'en']) {
-      await w.locator(lang(l)).focus();
-      await w.keyboard.press('Enter');
-      await w.locator(lang(l) + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
-      assert.equal(await focused(w, lang(l)), 'yes', 'after switching to ' + l);
-    }
-    const sw = '.switch[data-set="kuih3d"]';
-    await w.locator(sw).focus();
-    for (const on of ['false', 'true']) {
-      await w.keyboard.press('Space'); // without focusing again: the second press only works if focus was kept
-      await w.locator(`${sw}[aria-checked="${on}"]`).waitFor({ timeout: 3000 });
-      assert.equal(await focused(w, sw), 'yes', '3D kuih ' + on);
-    }
-    // The welcome screen has the same language buttons as Settings: focus must stay on the welcome screen's own.
-    await w.locator('[data-stab="about"]').click();
-    await w.locator('#page-settings [data-ob="open"]').click();
-    const ob = '#onboard [data-set="lang"][data-sval="ms"]';
-    await w.locator(ob).focus();
+    const ms = '#onboard [data-set="lang"][data-sval="ms"]';
+    await w.locator(ms).focus();
     await w.keyboard.press('Enter');
-    await w.locator(ob + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
-    assert.equal(await focused(w, ob), 'yes', 'on the welcome screen');
+    await w.locator(ms + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
+    assert.equal(await focused(w, ms), 'yes');
     assert.deepEqual(L.errors, []);
   } finally { await L.close(); }
 });
