@@ -1229,10 +1229,19 @@
   // and rebuilt when the language changes.
   const B = { main: [buildMain, renderMain, tickMain], widget: [buildWidget, renderWidget, tickWidget], popup: [buildPopup, renderPopup, () => tickCard($('#card'))], egg: [buildEgg, renderEgg, () => {}] }[view] || [buildMain, renderMain, tickMain];
   let built = false;
-  // draw every kuih again (3D just became available)
-  function redraw() {
+  // Build and draw the whole window again. That replaces every control, so the keyboard focus is put back on the new
+  // copy of the one that had it: the control with the same id, or the same data- attributes and place among its twins
+  // (the welcome screen repeats some of the Settings buttons).
+  function rebuild() {
+    const el = document.activeElement, had = !!el && root.contains(el);
+    const same = !had ? '' : el.id ? '#' + CSS.escape(el.id)
+      : el.tagName + [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+    const nth = had ? [...root.querySelectorAll(same)].indexOf(el) : -1;
+    const focusVisible = had && el.matches(':focus-visible');   // no focus ring after a mouse click
     cardKey = ''; heroKey = ''; kuihKey = ''; comingKey = ''; wPoseKey = ''; noticeKey = '';
-    B[0](); B[1]();
+    B[0](); built = true; B[1]();
+    const now = had && root.querySelectorAll(same)[nth];
+    if (now) now.focus({ focusVisible });
   }
   function onState(s) {
     if (!s) return;
@@ -1242,7 +1251,7 @@
     // The dance waits for it (up to 2 s) so it starts in 3D rather than switching halfway.
     const L3 = window.lapis3d;
     if (L3 && st.kuih3d !== false && !L3.ok()) {
-      const ready = L3.want().then(ok => { if (ok && st && built && view !== 'egg') redraw(); return ok; });
+      const ready = L3.want().then(ok => { if (ok && st && built && view !== 'egg') rebuild(); return ok; });
       if (!built && view === 'egg' && !s.__waited) { s.__waited = true; Promise.race([ready, new Promise(r => setTimeout(r, 2000))]).then(() => onState(s)); return; }
     }
     if (L3) L3.powerSave(!!st.onBattery);
@@ -1250,11 +1259,7 @@
     // switching between 3D and Classic 2D kuih (1.14.0) rebuilds the window, like a language change
     const relook = was3d !== null && was3d !== use3d();
     document.documentElement.lang = I.LANG_TAGS[L()] || L();
-    if (!built || ((relang || relook) && view !== 'egg')) {
-      cardKey = ''; heroKey = ''; kuihKey = ''; comingKey = ''; wPoseKey = ''; noticeKey = '';
-      B[0](); built = true;
-    }
-    B[1]();
+    if (!built || ((relang || relook) && view !== 'egg')) rebuild(); else B[1]();
   }
   /* 1.14.0: the 3D kuih looks towards the mouse: in the widget (Lapis passes it the pointer, wherever it is on screen)
      and on the Today page. Not on battery. */

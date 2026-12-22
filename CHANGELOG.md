@@ -8,6 +8,7 @@
 - The phone app's pictures use the new kuih too.
 - Classic 2D is unchanged: turn off **3D kuih** in Settings, and PCs without 3D graphics still get the flat drawings.
 - **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
+- **Keyboard use.** The button you are on keeps the focus when the 3D kuih appear just after Lapis opens, and when you change the language or switch 3D kuih on or off.
 
 ## 1.14.0 (2026-11-15)
 

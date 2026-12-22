@@ -137,6 +137,70 @@ test('3D kuih: drawn on every page, and Classic 2D in Settings switches them bac
   } finally { await L.close(); }
 });
 
+// The window is built again when 3D is ready, when the language changes and when 3D is switched on or off.
+// The control being used with the keyboard must still have the focus afterwards.
+const focused = (w, sel) => w.evaluate(q => { const a = document.activeElement; return a.matches(q) ? 'yes' : `no, on ${a.tagName} ${a.id || a.className}`; }, sel);
+test('keyboard focus stays on the sidebar button when 3D becomes ready', async () => {
+  const L = await launch(settled, null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    // Start the page again with the 3D library held back, so the button always gets the focus before 3D is ready, on fast and slow machines.
+    await w.addInitScript(() => {
+      const append = Node.prototype.appendChild;
+      const go = new Promise(ok => { window.__load3d = ok; });
+      Node.prototype.appendChild = function (el) {
+        if (el.tagName !== 'SCRIPT' || !/three/.test(el.src)) return append.call(this, el);
+        window.__held3d = true; go.then(() => append.call(this, el)); return el;
+      };
+    });
+    await w.reload();
+    const btn = '.nav-item[data-page="stretches"]';
+    await w.locator(btn).focus();
+    await w.waitForFunction(() => window.__held3d);
+    assert.equal(await w.locator('svg.k3on').count(), 0, '3D is not ready yet');
+    assert.equal(await focused(w, btn), 'yes');
+    await w.evaluate(() => window.__load3d());
+    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
+    assert.equal(await focused(w, btn), 'yes', 'focus is still on the button once the kuih are 3D');
+    await w.keyboard.press('Enter');
+    await assert.doesNotReject(w.locator(btn + '[aria-current="page"]').waitFor({ timeout: 3000 }), 'Enter opens the page');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
+test('keyboard focus stays on the control when the language or 3D kuih is switched', async () => {
+  const L = await launch(settled, null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
+    await w.locator('.nav-item[data-page="settings"]').click();
+    await w.locator('[data-stab="display"]').click();
+    const lang = l => `#page-settings [data-set="lang"][data-sval="${l}"]`;
+    for (const l of ['ms', 'en']) {
+      await w.locator(lang(l)).focus();
+      await w.keyboard.press('Enter');
+      await w.locator(lang(l) + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
+      assert.equal(await focused(w, lang(l)), 'yes', 'after switching to ' + l);
+    }
+    const sw = '.switch[data-set="kuih3d"]';
+    await w.locator(sw).focus();
+    for (const on of ['false', 'true']) {
+      await w.keyboard.press('Space'); // without focusing again: the second press only works if focus was kept
+      await w.locator(`${sw}[aria-checked="${on}"]`).waitFor({ timeout: 3000 });
+      assert.equal(await focused(w, sw), 'yes', '3D kuih ' + on);
+    }
+    // The welcome screen has the same language buttons as Settings: focus must stay on the welcome screen's own.
+    await w.locator('[data-stab="about"]').click();
+    await w.locator('#page-settings [data-ob="open"]').click();
+    const ob = '#onboard [data-set="lang"][data-sval="ms"]';
+    await w.locator(ob).focus();
+    await w.keyboard.press('Enter');
+    await w.locator(ob + '[aria-pressed="true"]').waitFor({ timeout: 3000 });
+    assert.equal(await focused(w, ob), 'yes', 'on the welcome screen');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
 test('3D kuih: drag one to spin it; a drag is not a click, a click still is', async () => {
   const L = await launch(Object.assign({}, settled, { collect: false }), null, SOFT_3D);
   try {
