@@ -153,6 +153,30 @@ test('3D kuih: drawn on every page, and Classic 2D in Settings switches them bac
   } finally { await L.close(); }
 });
 
+// Turning 3D on or off, and changing the language, builds the whole window again. Someone using only the keyboard must
+// not be thrown back to the top of the page each time.
+test('keyboard: the window keeps your place when it is drawn again', async () => {
+  const L = await launch(settled, null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    await w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 });
+    await w.locator('.nav-item[data-page="settings"]').click();
+    await w.locator('[data-stab="display"]').click();
+    const at = async (sel, name) => {
+      await w.locator(sel).focus();
+      const top = await w.evaluate(() => { const c = document.querySelector('#content'); c.scrollTop = 40; window.oldShell = document.querySelector('.shell'); return c.scrollTop; });
+      assert.ok(top > 0, 'the page is long enough to scroll');
+      await w.keyboard.press('Space');
+      await w.waitForFunction(() => document.querySelector('.shell') !== window.oldShell, null, { timeout: 5000 });
+      assert.ok(await w.locator(sel).evaluate(e => e === document.activeElement), name + ': still on the same button');
+      assert.equal(await w.evaluate(() => document.querySelector('#content').scrollTop), top, name + ': still scrolled to the same place');
+    };
+    await at('#page-settings .switch[data-set="kuih3d"]', 'Classic 2D');
+    await at('#page-settings [data-set="lang"][data-sval="ms"]', 'language');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
 test('3D kuih: drag one to spin it; a drag is not a click, a click still is', async () => {
   const L = await launch(Object.assign({}, settled, { collect: false }), null, SOFT_3D);
   try {
