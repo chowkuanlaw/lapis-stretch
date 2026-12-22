@@ -132,6 +132,7 @@ renderer/          the UI: index.html, app.css, app.js, the mascot drawing (masc
 assets/            app and tray icons
 scripts/           portable build script, exe icon and Electron fuses
 installer/         the uninstaller's "also remove my data?" question
+web/               Kampung Kuih, a website introducing the 28 kuih (`node web/build.mjs`; Vercel builds it with vercel.json)
 test/              automatic tests, run with `npm test` and before every release
 package.json       app details, plus the installer settings under "build"
 ```

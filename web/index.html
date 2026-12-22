@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kampung Kuih: meet the 28 kuih of Lapis</title>
+<meta name="description" content="Meet 28 Malaysian kuih, hear their stories, and watch them wave, dance and stretch.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='4' width='20' height='6' rx='2' fill='%23d9203f'/><rect x='6' y='10' width='20' height='6' fill='%23fff1e6'/><rect x='6' y='16' width='20' height='6' fill='%23f7879f'/><rect x='6' y='22' width='20' height='6' rx='2' fill='%23fff1e6' stroke='%23f7879f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="#top">Kampung Kuih</a>
+  <nav id="nav" aria-label="Stalls"></nav>
+  <div class="tools">
+    <a class="pill get" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener" aria-label="Download Lapis from Microsoft Store">⬇<span> Get the app</span></a>
+    <button id="stamps" class="pill" type="button" title="Your stamp book">⭐ <span id="stampCount">0</span>/28</button>
+    <button id="night" class="round" type="button" aria-pressed="false" aria-label="Night market">🌙</button>
+    <button id="sound" class="round" type="button" aria-pressed="false" aria-label="Sound">🔇</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="sky" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+      <div class="stars"></div>
+    </div>
+    <div class="bunting" aria-hidden="true"></div>
+    <p class="hello">Selamat datang!</p>
+    <h1><span>Kampung</span> <span>Kuih</span></h1>
+    <p class="lead">28 little Malaysians, each with a story. Tap one to say hello.</p>
+    <div class="trio" id="trio"></div>
+    <div class="cta">
+      <a class="btn" href="#malay">Walk the stalls</a>
+      <button class="btn alt" id="surprise" type="button">🎁 Surprise me</button>
+    </div>
+    <p class="appline">Want a kuih on your desktop? <a href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">Download Lapis from Microsoft Store</a>, free for Windows 10 and 11.</p>
+    <p class="hint">Drag a kuih to spin it. Flick it fast!</p>
+    <div class="street" aria-hidden="true"><div class="parade" id="parade"></div></div>
+  </section>
+
+  <div id="stalls"></div>
+
+  <section class="end">
+    <h2>Stretch with your favourite kuih</h2>
+    <p>These friends live in <b>Lapis</b>, a free Windows app that reminds you to stretch while you work.</p>
+    <a class="btn" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">⬇ Download from Microsoft Store</a>
+    <p>Free for Windows 10 and 11.</p>
+    <p class="small">Histories are short summaries from common accounts. "People say" marks folklore. The "About me" lines are made up for fun.</p>
+  </section>
+</main>
+
+<dialog id="story" aria-labelledby="sName">
+  <button class="round close" id="close" type="button" aria-label="Close">✕</button>
+  <div class="stage" id="stage">
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <div class="doll" id="doll"></div>
+    <div class="shadow"></div>
+    <div class="timer" id="timer" hidden></div>
+    <div class="actions">
+      <button type="button" data-act="wave">👋 Wave</button>
+      <button type="button" data-act="dance">💃 Dance</button>
+      <button type="button" data-act="stretch">🙆 Stretch</button>
+      <button type="button" data-act="dress">🎀 Dress up</button>
+    </div>
+  </div>
+  <article class="page">
+    <p class="tag" id="sTag"></p>
+    <h2 id="sName"></h2>
+    <p class="note" id="sNote"></p>
+    <h3>📖 My story</h3>
+    <p id="sStory"></p>
+    <div id="sLoreBox"><h3>🌙 People say</h3><p id="sLore"></p></div>
+    <h3>💗 About me</h3>
+    <p id="sMe"></p>
+    <dl>
+      <div><dt>Favourite stretch</dt><dd id="sStretch"></dd></div>
+      <div><dt>Best friend</dt><dd><button type="button" class="link" id="sBuddy"></button></dd></div>
+    </dl>
+    <a class="take" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">⬇ Stretch with me on Windows: get Lapis from Microsoft Store</a>
+    <div class="turn">
+      <button type="button" class="btn alt" id="prev">← Previous</button>
+      <button type="button" class="btn alt" id="next">Next →</button>
+    </div>
+  </article>
+</dialog>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="stories.js"></script>
+<script src="mascot.js"></script>
+<script src="mascot3d.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
