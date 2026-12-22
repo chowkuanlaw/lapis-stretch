@@ -117,3 +117,42 @@ test('keyboard only: "different stretch" keeps the focus when the reminder card 
     }
   } finally { await L.close(); }
 });
+
+test('keyboard only: the month arrows on the Progress page keep the focus when the calendar is drawn again', async () => {
+  const L = await launch({ onboarded: true, firstRun: false, workOn: false, seenVersion: require('../../package.json').version });
+  try {
+    const w = await win(L.app, 'main');
+    await w.locator('.nav-item[data-page="progress"]').click();
+    for (const [tab, box] of [['stretches', '#monthStretches'], ['water', '#monthWater']]) {
+      await w.locator('#tab-' + tab).click();
+      const prev = box + ' [data-mon="-1"]', next = box + ' [data-mon="1"]', title = w.locator(box + ' h2');
+      const press = async (n, label) => { // never focuses again: each press only works if the focus was kept
+        for (let i = 1; i <= n; i++) {
+          const before = await title.textContent();
+          await w.keyboard.press('Enter');
+          await w.waitForFunction(([q, t]) => document.querySelector(q).textContent !== t, [box + ' h2', before], { timeout: 3000 })
+            .catch(() => assert.fail(`${tab}, ${label}: press ${i} did not change the month`));
+        }
+      };
+      const thisMonth = await title.textContent();
+      await w.locator(prev).focus();
+      for (const nth of ['first', 'second']) {
+        await press(1, nth + ' press');
+        assert.equal(await focusedOn(w, prev), 'yes', `${tab}, ${nth} press`);
+      }
+      // any change in Lapis draws the calendar again too
+      const old = await w.locator(prev).elementHandle();
+      await w.evaluate(() => window.lapis.act('water-add'));
+      await w.waitForFunction(([q, o]) => document.querySelector(q) !== o, [prev, old], { timeout: 3000 });
+      assert.equal(await focusedOn(w, prev), 'yes', tab + ', after a glass of water');
+      // at each end the arrow is disabled and can't hold the focus: it goes to the other arrow, which works straight away
+      await press(10, 'back to the first month');
+      assert.ok(await w.locator(prev).isDisabled(), tab + ': 12 months back is the end');
+      assert.equal(await focusedOn(w, next), 'yes', tab + ', 12 months back');
+      await press(12, 'forward to this month');
+      assert.equal(await title.textContent(), thisMonth);
+      assert.ok(await w.locator(next).isDisabled(), tab + ': this month is the end');
+      assert.equal(await focusedOn(w, prev), 'yes', tab + ', this month');
+    }
+  } finally { await L.close(); }
+});

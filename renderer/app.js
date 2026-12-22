@@ -90,6 +90,7 @@
 
   // Draw part of the window again. draw() replaces every control in the box, so the keyboard focus is put back on the new
   // copy of the one that had it: the control with the same id, or the same data- attributes and place among its twins.
+  // If that copy is now disabled (it can't take the focus), the button beside it gets it instead.
   function keepFocus(box, draw) {
     const el = document.activeElement;
     if (!el || el === box || !box.contains(el)) { draw(); return; }
@@ -98,7 +99,8 @@
     const nth = [...box.querySelectorAll(same)].indexOf(el);
     const focusVisible = el.matches(':focus-visible');   // no focus ring after a mouse click
     draw();
-    const now = box.querySelectorAll(same)[nth];
+    let now = box.querySelectorAll(same)[nth];
+    if (now && now.disabled) now = now.parentElement.querySelector('button:not(:disabled)');
     if (now) now.focus({ focusVisible, preventScroll: true });
   }
 
@@ -682,7 +684,8 @@
     $('#pwGoal').textContent = wd.filter(d => d.n >= g).length;
     $('#pwGoalLbl').textContent = T('prog.waterGoalDays', { g });
     $('#waterBig').innerHTML = weekBars(wd, 150, g);
-    if (ptab === 'water') $('#monthWater').innerHTML = monthHTML('water', g); else $('#monthStretches').innerHTML = monthHTML('total', st.goal);
+    const water = ptab === 'water', month = $(water ? '#monthWater' : '#monthStretches');
+    keepFocus(month, () => { month.innerHTML = water ? monthHTML('water', g) : monthHTML('total', st.goal); });
     const by = Object.entries(tr.by || {}).filter(([id, n]) => own(BY, id) && Number.isInteger(n)).sort((a, b) => b[1] - a[1]);
     const top = Math.max(1, ...by.map(([, n]) => n));
     $('#byList').innerHTML = by.length
