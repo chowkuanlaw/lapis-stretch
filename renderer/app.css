@@ -13,7 +13,6 @@
   --pink:#C92A62; --pink-soft:#FBE4EC; --pandan:#2A7F4F; --pandan-ink:#1F6A41; --pandan-soft:#DDEFE2;
   --btn:#1E2A22; --btn-fg:#F4F7F1; --sticker:#FFFFFF; --m-ink:#2A1F1A;
   --glass:#EAF6FB; --sil:brightness(0) opacity(.16); --water:#1F7FA8;
-  --cal3:65%; --cal3-ink:#1E2A22; --cal4-ink:#FFFFFF; /* month calendar: third shade, and text on the third and fourth */
   --shadow:0 1px 2px rgba(30,42,34,.06),0 10px 28px rgba(30,42,34,.10);
   --f-display:"Baloo 2","Segoe UI",system-ui,sans-serif;
   --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
@@ -25,7 +24,6 @@
   --pink:#F2729C; --pink-soft:#3A1D29; --pandan:#62C68C; --pandan-ink:#62C68C; --pandan-soft:#1B3224;
   --btn:#E5EDE6; --btn-fg:#0F1612; --sticker:#F3F6F1;
   --glass:#1E3440; --sil:brightness(0) invert(1) opacity(.18); --water:#6CC6EE;
-  --cal3:80%; --cal3-ink:#0F1612; --cal4-ink:#0F1612;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4); color-scheme:dark }}
 
 *{box-sizing:border-box}
@@ -526,24 +524,21 @@ input[data-code]:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
 .mh{font-size:12px;font-weight:600;color:var(--muted);text-align:center}
 .mc{aspect-ratio:1/1;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--surface-2)}
 .mc.pad{background:none}
-.mc.l1{background:color-mix(in srgb,var(--pink) 22%,var(--surface));color:var(--ink)}
-.mc.l2{background:color-mix(in srgb,var(--pink) 45%,var(--surface));color:var(--ink)}
-.mc.l3{background:color-mix(in srgb,var(--pink) var(--cal3),var(--surface));color:var(--cal3-ink)}
-.mc.l4{background:var(--pink);color:var(--cal4-ink);font-weight:700}
-.month.water .mc.l1{background:color-mix(in srgb,var(--water) 22%,var(--surface));color:var(--ink)}
-.month.water .mc.l2{background:color-mix(in srgb,var(--water) 45%,var(--surface));color:var(--ink)}
-.month.water .mc.l3{background:color-mix(in srgb,var(--water) var(--cal3),var(--surface));color:var(--cal3-ink)}
-.month.water .mc.l4{background:var(--water);color:var(--cal4-ink)}
+/* Levels 1-4: a growing share of the tab's colour. The text switches between dark and light where needed to keep
+   at least 4.5:1 contrast: only level 4 in Light has white text; in Dark the two brightest levels need dark text. */
+.month-panel{--mc:var(--pink);--mc3:66%;--mc3-ink:var(--ink);--mc4-ink:#fff}
+#monthWater{--mc:var(--water)}
+@media (prefers-color-scheme:dark){.month-panel{--mc3:80%;--mc3-ink:#0F1612;--mc4-ink:#0F1612}}
+.mc.l1{background:color-mix(in srgb,var(--mc) 22%,var(--surface));color:var(--ink)}
+.mc.l2{background:color-mix(in srgb,var(--mc) 45%,var(--surface));color:var(--ink)}
+.mc.l3{background:color-mix(in srgb,var(--mc) var(--mc3),var(--surface));color:var(--mc3-ink)}
+.mc.l4{background:var(--mc);color:var(--mc4-ink);font-weight:700}
 .mc.off:not(.l1):not(.l2):not(.l3):not(.l4){background:transparent;border:1.5px dashed var(--line)}
 .mc.future{background:transparent;border:1.5px solid var(--surface-2);color:var(--muted)}
 .mc.today{outline:2.5px solid var(--ink);outline-offset:1px}
 .month-legend{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:10px;width:344px}
 .month-legend .mc{width:14px;height:14px;border-radius:4px}
 .month-legend .spacer{flex:1}
-#monthWater .month-legend .mc.l1{background:color-mix(in srgb,var(--water) 22%,var(--surface))}
-#monthWater .month-legend .mc.l2{background:color-mix(in srgb,var(--water) 45%,var(--surface))}
-#monthWater .month-legend .mc.l3{background:color-mix(in srgb,var(--water) var(--cal3),var(--surface))}
-#monthWater .month-legend .mc.l4{background:var(--water)}
 .wrap-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .wrap-stats b{font-family:var(--f-display);font-size:19px;color:var(--ink);font-weight:800}
 /* ===== 1.7.1: easter eggs ===== */
