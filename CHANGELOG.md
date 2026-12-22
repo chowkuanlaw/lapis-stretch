@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **All 28 kuih rebuilt in 3D.** Each one is a newly sculpted model, with details you can see up close: grated coconut, rice grains, pastry crimps, leaf folds and cake crumb. They have rounded arms and legs that bend, hands, shoes, and glossy 3D eyes and smiles.
+- **Every stretch refitted.** Arms go around each kuih's own shape and stay below its smile, in all 13 stretches and when drinking water.
+- **Festive outfits refitted.** Hats sit on each kuih's head and clothes follow its shape. For Merdeka, your kuih holds the flag up high.
+- The phone app's pictures use the new kuih too.
+- Classic 2D is unchanged: turn off **3D kuih** in Settings, and PCs without 3D graphics still get the flat drawings.
+- **Easier to read.** Day numbers on the month calendar now stand out on every shade, in Light and Dark mode.
+
 ## 1.14.0 (2026-11-15)
 
 - **3D kuih.** All 28 kuih are now 3D characters everywhere they appear: the reminder pop-up, the desktop widget, the Today page, the collection and the stretch cards. Round kuih are real shapes (Onde-onde and Ladoo are balls, Kuih Celorot is a cone, Kuih Koci a pyramid, Kuih Cincin a ring you can see through), pastries like Karipap are puffed up, and flat cakes like Kuih Lapis are thick slabs. Each one keeps its own artwork, golden look, moods and props, and still acts out every stretch. Festive hats are 3D too (songkok, CNY cap, jasmine garland, siga, hornbill feathers, Merdeka headband, Santa hat and the late-night nightcap), and each kuih has a plain back in its own colours. The easter-egg dance is 3D too: your kuih turns to each side with the music and twirls every few beats, and the kuih raining down tumble as they fall. **Drag any kuih to turn it, or flick it to make it spin**; it slows down and turns back to face you. Dragging never counts as a click, so it won't pick a kuih or start a stretch. Prefer the old look? Turn off **3D kuih** in Settings > Display. PCs that can't draw 3D graphics keep the flat drawings automatically. The tray icon stays flat.

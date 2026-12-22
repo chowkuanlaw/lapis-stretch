@@ -4,7 +4,7 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import * as Haptics from 'expo-haptics';
 import { SymbolView } from 'expo-symbols';
 import { Data } from './core';
-import { mascots } from './mascots';
+import { columns, mascots, poses, rows } from './mascots';
 
 const colors = {
   ios: {
@@ -63,7 +63,16 @@ export function Chip({ title, selected, onPress, disabled = false }: { title: st
 }
 export function Card({ children }: { children: React.ReactNode }) { const { styles } = useUi(); return <View style={styles.card}>{children}</View>; }
 export function Art({ skin, pose = 'idle', size = 120 }: { skin: string; pose?: string; size?: number }) {
-  return <Image source={mascots[`${skin}-${pose}`] || mascots['lapis-idle']} resizeMode="contain" style={{ width: size, height: size * 1.22 }} accessibilityLabel={Data.KUIH_BY[skin]?.name || 'Kuih Lapis'} />;
+  const frame = Math.max(0, poses.indexOf(pose));
+  const height = size * 293 / 240;
+  return (
+    <View style={{ width: size, height, overflow: 'hidden' }}>
+      <Image source={mascots[skin] || mascots.lapis} resizeMode="stretch"
+        style={{ position: 'absolute', width: size * columns, height: height * rows,
+          left: -(frame % columns) * size, top: -Math.floor(frame / columns) * height }}
+        accessibilityLabel={Data.KUIH_BY[skin]?.name || 'Kuih Lapis'} />
+    </View>
+  );
 }
 
 type Tab = 'today' | 'stretches' | 'progress' | 'kuih' | 'settings';

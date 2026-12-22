@@ -1,6 +1,6 @@
 /* English and Bahasa Melayu text for every screen, the tray menu and notifications.
    Shared by the main process (require) and the windows (script tag).
-   t(lang, key, vars) fills {name} placeholders; a missing Malay string falls back to English. */
+   t(lang, key, vars) fills {name} placeholders; a missing string falls back to English. */
 (function (root) {
   'use strict';
   const en = {
@@ -27,12 +27,13 @@
     'water.title': 'Water', 'water.count': '{n} of {g} glasses', 'water.next': 'next nudge {time}', 'water.drank': 'I drank a glass', 'water.off': 'Water reminders are off in Settings.',
     'next.title': 'Next kuih', 'next.all': 'All {all} kuih collected!', 'next.allSub': 'Every kuih is yours. Terima kasih!',
     'coming.title': 'Coming up', 'coming.do': 'Do {ex} now',
-    'str.title': 'Stretches', 'str.sub': 'Lapis rotates through these, with a walk every few rounds. Click one to do it now.',
+    'str.title': 'Stretches', 'str.sub': 'Lapis rotates through these, with a walk every few rounds. Click one to do it now, or switch off any you can\'t or shouldn\'t do.',
+    'str.inRem': 'In my reminders', 'str.lastOn': 'Keep at least one stretch on',
     'kuih.title': 'Your kuih', 'kuih.sub': 'Shows up on reminders, the desktop widget and the tray icon.', 'kuih.collected': '{n} of {all} collected. Keep stretching to meet the rest.',
     'kuih.buddy': 'Your stretch buddy', 'kuih.locked': 'Locked', 'kuih.lockedAria': '{k}, locked: {rule}',
     'code.title': 'Have a secret code?', 'code.ph': 'Enter code', 'code.btn': 'Unlock', 'code.ok': 'All {all} kuih unlocked. Terima kasih!', 'code.bad': "That code doesn't work.",
-    'rule.total': '{n} stretches in total', 'rule.goalDays': 'Reach your daily goal', 'rule.variety': 'Try all 9 stretches', 'rule.streak': '{n}-day streak',
-    'rule.dayMax': '{n} stretches in one day', 'rule.weekMax': '{n} stretches in one week', 'rule.eyes': '{n} eye breaks', 'rule.allInDay': 'All 9 stretches in one day',
+    'rule.total': '{n} stretches in total', 'rule.goalDays': 'Reach your daily goal', 'rule.variety': 'Try 9 different stretches', 'rule.streak': '{n}-day streak',
+    'rule.dayMax': '{n} stretches in one day', 'rule.weekMax': '{n} stretches in one week', 'rule.eyes': '{n} eye breaks', 'rule.allInDay': '9 different stretches in one day',
     'rule.days': 'Stretch on {n} different days', 'rule.goalDaysN': 'Reach your goal on {n} days', 'rule.waterDays': 'Reach your water goal on {n} days', 'rule.progress': '{have} of {need}',
     'prog.title': 'Progress', 'prog.sub': 'Your stretches over the last week.', 'prog.today': 'today', 'prog.week': 'last 7 days', 'prog.best': 'best day this week',
     'prog.streak': 'day streak', 'prog.streakHint': 'Working days at your goal', 'prog.last7': 'Last 7 days', 'prog.byStretch': 'Today by stretch',
@@ -52,6 +53,7 @@
     'set.version': 'Version', 'set.check': 'Check now', 'set.checksAuto': 'Lapis checks for updates automatically', 'set.checksManual': 'Lapis only checks when you click Check now',
     'set.about': 'About', 'set.aboutText': 'Lapis lives in your system tray, near the clock. Closing this window keeps the reminders running; right-click the tray icon to quit.',
     'set.welcome': 'Show the welcome again',
+    'set.feedback': "Send feedback", 'set.feedbackSub': "Found a problem or have an idea? This opens a short form on GitHub in your browser, with your Lapis and Windows version filled in. Nothing else is sent. You need a free GitHub account to submit it.", 'set.feedbackBtn': "Open the form",
     'set.work': 'Working hours', 'set.workOn': 'Only remind me during working hours', 'set.workOnSub': "Outside them Lapis rests and the widget says when it's back.",
     'set.days': 'Days', 'set.from': 'From', 'set.to': 'To', 'set.lunch': 'Skip lunch', 'set.lunchSub': 'No reminders over lunch',
     'set.meet': 'Meetings', 'set.quiet': 'Stay quiet in meetings and presentations', 'set.quietSub': "Reminders wait, then come 2 minutes after you're done.",
@@ -107,6 +109,7 @@
     'prog.less': 'Less', 'prog.more': 'More', 'prog.atGoal': 'At goal',
     // 1.7.1 easter eggs
     'gold.tag': '✦ A golden kuih appeared!', 'gold.title': 'Golden kuih', 'gold.sub': '{n} of {all} found. They turn up by luck, about once in 200 reminders.', 'gold.found': 'Found {date}',
+    'rate.tag': 'Thank you', 'rate.title': 'Enjoying Lapis?', 'rate.sub': "That's {n} stretches so far. A quick rating in the Microsoft Store helps other people find Lapis. We only ask once.", 'rate.go': 'Rate in the Store', 'rate.no': 'No thanks',
     'teh.tag': 'Friday · {time}', 'teh.title': 'Teh tarik time!', 'teh.sub': 'Almost the weekend. Stand up, pull a long stretch, then go pull a teh.', 'teh.btn': 'Jom!',
     'night.title': 'Dah lewat, tidur lah.', 'night.sub': "It's late. Save your work and get some rest.", 'night.see': 'See you {when}.', 'night.seeTomorrow': 'See you tomorrow.',
     'night.ok': 'Okay, goodnight', 'night.more': '5 more minutes',
@@ -119,6 +122,7 @@
     'btn.anyway': 'Stretch anyway',
     'set.chimeStyle': 'Chime sound', 'chime.bell': 'Bell', 'chime.marimba': 'Marimba', 'chime.soft': 'Soft', 'chime.pop': 'Pop', 'set.volume': 'Volume', 'set.test': 'Test',
     'set.theme': 'Theme', 'theme.auto': 'Follow Windows', 'theme.light': 'Light', 'theme.dark': 'Dark',
+    'set.kuih3d': '3D kuih', 'set.kuih3dSub': 'Show your kuih as 3D characters. Turn off for the classic flat drawings',
     'set.trayRing': 'Countdown on the tray icon', 'set.trayRingSub': 'A ring around your kuih fills up as the next stretch gets closer',
     'set.hideFull': 'Hide the widget in full screen', 'set.hideFullSub': 'While an app is full screen or presenting, so it never shows on a projector',
     'set.reset': 'Reset my data', 'set.resetSub': 'Clears your stretch and water history, collected kuih and badges on this PC. Your settings stay.',
@@ -150,6 +154,9 @@
     'stab.reminders': 'Reminders', 'stab.health': 'Health', 'stab.display': 'Display', 'stab.about': 'About', 'set.ramadanH': 'Ramadan',
     'news.1.12.0.a': 'Watch and copy: your kuih now acts out shoulder rolls, stand and reach, the walkaround and the eye break, with shorter instructions.',
     'news.1.12.0.b': 'The welcome screen works again: its language, kuih and settings choices can be clicked. You can change any of them in Settings.',
+    'news.1.14.0.a': "3D kuih: every kuih is now a 3D character, festive hats too. Drag one to turn it, or flick it to make it spin. Prefer the flat drawings? Turn off 3D kuih in Settings > Display.", 'news.1.14.0.b': "Your kuih now acts out every stretch, including chin tucks, the neck side stretch, thoracic extension, the seated twist and the wrist stretch.", 'news.1.14.0.c': "Send feedback: Settings > About opens a short GitHub form in your browser. Lapis itself sends nothing.",
+    'news.1.13.0.a': "Choose your stretches: on the Stretches page, switch off any stretch you can't or shouldn't do. At least one stays on.", 'news.1.13.0.b': 'Four new stretches: deep breathing, arm circles, seated leg raise and calf raises. Your kuih acts them out too.',
+    'news.1.13.0.c': 'Lapis now speaks Chinese (中文) and Tamil (தமிழ்) as well as English and Bahasa Melayu. Choose in Settings.', 'news.1.13.0.d': 'Easier with a screen reader or the keyboard, and clearer text contrast in Light and Dark.',
     'news.1.11.0.a': 'Settings now has four tabs: Reminders, Health, Display and About.',
     'news.1.11.0.b': 'Safer saving: Lapis keeps a daily backup of your progress and restores it if anything goes wrong.',
     'news.1.11.0.c': 'Lighter: closing the window now frees its memory; reminders keep running in the tray.',
@@ -179,12 +186,13 @@
     'water.title': 'Air', 'water.count': '{n} daripada {g} gelas', 'water.next': 'peringatan seterusnya {time}', 'water.drank': 'Saya dah minum segelas', 'water.off': 'Peringatan air dimatikan dalam Tetapan.',
     'next.title': 'Kuih seterusnya', 'next.all': 'Kesemua {all} kuih sudah dikumpul!', 'next.allSub': 'Semua kuih milik anda. Terima kasih!',
     'coming.title': 'Akan datang', 'coming.do': 'Buat {ex} sekarang',
-    'str.title': 'Regangan', 'str.sub': 'Lapis bergilir-gilir melalui regangan ini, dengan jalan sekejap setiap beberapa pusingan. Klik satu untuk buat sekarang.',
+    'str.title': 'Regangan', 'str.sub': 'Lapis bergilir-gilir melalui regangan ini, dengan jalan sekejap setiap beberapa pusingan. Klik satu untuk buat sekarang, atau matikan mana-mana yang anda tidak boleh atau tidak patut buat.',
+    'str.inRem': 'Dalam peringatan saya', 'str.lastOn': 'Biarkan sekurang-kurangnya satu regangan hidup',
     'kuih.title': 'Kuih anda', 'kuih.sub': 'Muncul pada peringatan, widget desktop dan ikon dulang sistem.', 'kuih.collected': '{n} daripada {all} sudah dikumpul. Teruskan meregang untuk bertemu yang lain.',
     'kuih.buddy': 'Teman regangan anda', 'kuih.locked': 'Berkunci', 'kuih.lockedAria': '{k}, berkunci: {rule}',
     'code.title': 'Ada kod rahsia?', 'code.ph': 'Masukkan kod', 'code.btn': 'Buka', 'code.ok': 'Kesemua {all} kuih dibuka. Terima kasih!', 'code.bad': 'Kod itu tidak sah.',
-    'rule.total': '{n} regangan kesemuanya', 'rule.goalDays': 'Capai sasaran harian anda', 'rule.variety': 'Cuba kesemua 9 regangan', 'rule.streak': '{n} hari berturut-turut',
-    'rule.dayMax': '{n} regangan dalam sehari', 'rule.weekMax': '{n} regangan dalam seminggu', 'rule.eyes': '{n} rehat mata', 'rule.allInDay': 'Kesemua 9 regangan dalam sehari',
+    'rule.total': '{n} regangan kesemuanya', 'rule.goalDays': 'Capai sasaran harian anda', 'rule.variety': 'Cuba 9 regangan berbeza', 'rule.streak': '{n} hari berturut-turut',
+    'rule.dayMax': '{n} regangan dalam sehari', 'rule.weekMax': '{n} regangan dalam seminggu', 'rule.eyes': '{n} rehat mata', 'rule.allInDay': '9 regangan berbeza dalam sehari',
     'rule.days': 'Meregang pada {n} hari berbeza', 'rule.goalDaysN': 'Capai sasaran pada {n} hari', 'rule.waterDays': 'Capai sasaran air pada {n} hari', 'rule.progress': '{have} daripada {need}',
     'prog.title': 'Kemajuan', 'prog.sub': 'Regangan anda sepanjang minggu lalu.', 'prog.today': 'hari ini', 'prog.week': '7 hari lalu', 'prog.best': 'hari terbaik minggu ini',
     'prog.streak': 'hari berturut-turut', 'prog.streakHint': 'Hari kerja yang capai sasaran', 'prog.last7': '7 hari lalu', 'prog.byStretch': 'Hari ini mengikut regangan',
@@ -204,6 +212,7 @@
     'set.version': 'Versi', 'set.check': 'Semak sekarang', 'set.checksAuto': 'Lapis menyemak kemas kini secara automatik', 'set.checksManual': 'Lapis hanya menyemak bila anda klik Semak sekarang',
     'set.about': 'Perihal', 'set.aboutText': 'Lapis tinggal di dulang sistem, berhampiran jam. Menutup tetingkap ini tidak menghentikan peringatan; klik kanan ikon dulang untuk keluar.',
     'set.welcome': 'Tunjuk alu-aluan semula',
+    'set.feedback': "Hantar maklum balas", 'set.feedbackSub': "Jumpa masalah atau ada idea? Ini membuka borang ringkas di GitHub dalam pelayar anda, dengan versi Lapis dan Windows anda sudah diisi. Tiada apa-apa lagi dihantar. Anda perlukan akaun GitHub percuma untuk menghantarnya.", 'set.feedbackBtn': "Buka borang",
     'set.work': 'Waktu kerja', 'set.workOn': 'Ingatkan saya hanya dalam waktu kerja', 'set.workOnSub': 'Di luar waktu itu Lapis berehat dan widget memberitahu bila ia kembali.',
     'set.days': 'Hari', 'set.from': 'Dari', 'set.to': 'Hingga', 'set.lunch': 'Langkau waktu makan tengah hari', 'set.lunchSub': 'Tiada peringatan semasa makan tengah hari',
     'set.meet': 'Mesyuarat', 'set.quiet': 'Senyap semasa mesyuarat dan pembentangan', 'set.quietSub': 'Peringatan menunggu, kemudian datang 2 minit selepas anda selesai.',
@@ -259,6 +268,7 @@
     'prog.less': 'Kurang', 'prog.more': 'Lebih', 'prog.atGoal': 'Capai sasaran',
     // 1.7.1 easter eggs
     'gold.tag': '✦ Kuih emas muncul!', 'gold.title': 'Kuih emas', 'gold.sub': '{n} daripada {all} ditemui. Ia muncul secara tuah, kira-kira sekali dalam 200 peringatan.', 'gold.found': 'Ditemui {date}',
+    'rate.tag': 'Terima kasih', 'rate.title': 'Suka Lapis?', 'rate.sub': 'Sudah {n} regangan setakat ini. Penilaian ringkas di Microsoft Store membantu orang lain menemui Lapis. Kami tanya sekali sahaja.', 'rate.go': 'Nilai di Store', 'rate.no': 'Tidak, terima kasih',
     'teh.tag': 'Jumaat · {time}', 'teh.title': 'Masa teh tarik!', 'teh.sub': 'Hujung minggu dah dekat. Bangun, regang panjang-panjang, kemudian pergi tarik teh.', 'teh.btn': 'Jom!',
     'night.title': 'Dah lewat, tidur lah.', 'night.sub': 'Dah lewat malam. Simpan kerja anda dan berehat.', 'night.see': 'Jumpa {when}.', 'night.seeTomorrow': 'Jumpa esok.',
     'night.ok': 'Okey, selamat malam', 'night.more': '5 minit lagi',
@@ -271,6 +281,7 @@
     'btn.anyway': 'Regang juga',
     'set.chimeStyle': 'Bunyi loceng', 'chime.bell': 'Loceng', 'chime.marimba': 'Marimba', 'chime.soft': 'Lembut', 'chime.pop': 'Pop', 'set.volume': 'Kelantangan', 'set.test': 'Cuba',
     'set.theme': 'Tema', 'theme.auto': 'Ikut Windows', 'theme.light': 'Cerah', 'theme.dark': 'Gelap',
+    'set.kuih3d': 'Kuih 3D', 'set.kuih3dSub': 'Tunjukkan kuih anda sebagai watak 3D. Matikan untuk lukisan rata klasik',
     'set.trayRing': 'Kiraan detik pada ikon dulang', 'set.trayRingSub': 'Gelang di sekeliling kuih anda terisi apabila regangan seterusnya semakin hampir',
     'set.hideFull': 'Sembunyi widget semasa skrin penuh', 'set.hideFullSub': 'Semasa aplikasi skrin penuh atau pembentangan, supaya ia tidak muncul pada projektor',
     'set.reset': 'Set semula data saya', 'set.resetSub': 'Padam sejarah regangan dan air, kuih yang dikumpul dan lencana di PC ini. Tetapan anda kekal.',
@@ -302,23 +313,46 @@
     'stab.reminders': 'Peringatan', 'stab.health': 'Kesihatan', 'stab.display': 'Paparan', 'stab.about': 'Perihal', 'set.ramadanH': 'Ramadan',
     'news.1.12.0.a': 'Tengok dan ikut: kuih anda kini menunjukkan putar bahu, berdiri dan capai, berjalan sebentar dan rehat mata, dengan arahan yang lebih ringkas.',
     'news.1.12.0.b': 'Skrin selamat datang berfungsi semula: pilihan bahasa, kuih dan tetapannya boleh diklik. Anda boleh menukar semuanya dalam Tetapan.',
+    'news.1.14.0.a': "Kuih 3D: setiap kuih kini watak 3D, termasuk topi perayaannya. Seret kuih untuk memusingkannya, atau jentik untuk membuatnya berputar. Lebih suka lukisan rata? Matikan Kuih 3D di Tetapan > Paparan.", 'news.1.14.0.b': "Kuih anda kini menunjukkan setiap regangan, termasuk tarik dagu, regangan sisi leher, lentur belakang atas, pusing badan dan regangan pergelangan tangan.", 'news.1.14.0.c': "Hantar maklum balas: Tetapan > Perihal membuka borang GitHub yang ringkas dalam pelayar anda. Lapis sendiri tidak menghantar apa-apa.",
+    'news.1.13.0.a': 'Pilih regangan anda: di halaman Regangan, matikan mana-mana regangan yang anda tidak boleh atau tidak patut buat. Sekurang-kurangnya satu kekal hidup.', 'news.1.13.0.b': 'Empat regangan baharu: pernafasan dalam, pusingan lengan, angkat kaki duduk dan angkat betis. Kuih anda turut menunjukkannya.',
+    'news.1.13.0.c': 'Lapis kini juga boleh bertutur dalam bahasa Cina (中文) dan Tamil (தமிழ்), selain bahasa Inggeris dan Bahasa Melayu. Pilih di Tetapan.', 'news.1.13.0.d': 'Lebih mudah digunakan dengan pembaca skrin atau papan kekunci, dan kontras teks yang lebih jelas dalam mod Cerah dan Gelap.',
     'news.1.11.0.a': 'Tetapan kini ada empat tab: Peringatan, Kesihatan, Paparan dan Perihal.',
     'news.1.11.0.b': 'Simpanan lebih selamat: Lapis menyimpan sandaran harian kemajuan anda dan memulihkannya jika berlaku masalah.',
     'news.1.11.0.c': 'Lebih ringan: menutup tetingkap kini membebaskan memorinya; peringatan terus berjalan di dulang.',
     'restored.title': 'Dipulihkan daripada sandaran', 'restored.sub': 'Lapis tidak dapat membaca fail tetapannya, jadi ia menyambung daripada sandaran semalam. Kiraan terkini hari ini mungkin tiada.'
   };
+  /* 1.13.0: Chinese (Simplified) and Tamil live in their own files (lang-zh.js, lang-ta.js), each with
+     the screen text plus the stretch, kuih and group text, which is attached to the shared data here. */
+  const LANG_NAMES = { en: 'English', ms: 'Bahasa Melayu', zh: '中文', ta: 'தமிழ்' };
+  const LANG_TAGS = { en: 'en', ms: 'ms', zh: 'zh-Hans', ta: 'ta' }; // for the HTML lang attribute
+  const LOCALES = { en: 'en-GB', ms: 'ms-MY', zh: 'zh-CN', ta: 'ta-MY' };
+  const isNode = typeof module === 'object' && module.exports;
   const STR = { en, ms };
   const LANGS = ['en', 'ms'];
+  const Data = isNode ? require('./data.js') : root.LapisData;
+  ['zh', 'ta'].forEach(l => {
+    let pack = null;
+    // These optional language packs ship with desktop only. Metro cannot
+    // resolve computed require paths, so use Node's module loader on desktop.
+    if (isNode && typeof module.require !== 'function') return;
+    try { pack = isNode ? module.require('./lang-' + l + '.js') : (root.LapisLang || {})[l]; } catch (e) { pack = null; }
+    if (!pack || !pack.STR) return;
+    STR[l] = pack.STR; LANGS.push(l);
+    if (!Data) return;
+    Data.EX.forEach(x => { if (pack.EX && pack.EX[x.id]) x[l] = pack.EX[x.id]; });
+    Data.KUIH.forEach(x => { if (pack.KUIH && pack.KUIH[x.id]) x[l] = pack.KUIH[x.id]; });
+    Data.KUIH_GROUPS.forEach(x => { if (pack.GROUPS && pack.GROUPS[x.id]) x[l] = pack.GROUPS[x.id]; });
+  });
   function t(lang, key, vars) {
     const table = STR[lang] || en;
     let s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : Object.prototype.hasOwnProperty.call(en, key) ? en[key] : key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
     return s;
   }
-  // Text of a stretch, kuih or group in the chosen language.
-  const tx = (lang, item, field) => (lang === 'ms' && item.ms && item.ms[field] !== undefined ? item.ms[field] : item[field]);
-  const locale = lang => (lang === 'ms' ? 'ms-MY' : 'en-GB');
-  const api = { t, tx, locale, LANGS, STR };
+  // Text of a stretch, kuih or group in the chosen language (English when a translation is missing).
+  const tx = (lang, item, field) => (lang !== 'en' && Object.prototype.hasOwnProperty.call(LANG_NAMES, lang) && item[lang] && item[lang][field] !== undefined ? item[lang][field] : item[field]);
+  const locale = lang => LOCALES[lang] || LOCALES.en;
+  const api = { t, tx, locale, LANGS, STR, LANG_NAMES, LANG_TAGS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.LapisI18n = api;
 })(typeof self !== 'undefined' ? self : this);

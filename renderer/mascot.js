@@ -34,15 +34,15 @@
     horse: { body: 'translate(0 4)', arms: [[[33, 60], [18, 46], [10, 26]], [[87, 60], [104, 66], [118, 62]]], legs: [[[50, 100], [34, 116], [32, 138]], [[70, 100], [86, 116], [88, 138]]] },
     // water reminder (1.6.0): holding up a glass, and drinking from it
     glass: { arms: [IDLE_ARMS[0], [[87, 60], [102, 56], [106, 40]]], prop: 'glass', face: 'happy' },
-    drink: K => ({ body: 'rotate(-5 60 100)', front: true, face: 'closed', mouth: 'none', arms: [IDLE_ARMS[0], [[87, 62], [100, 80], [77, 66 + (K.faceDy || 0)]]], prop: 'sip' }),
+    drink: K => ({ body: 'rotate(-5 60 100)', front: true, face: 'closed', mouth: 'none', arms: [IDLE_ARMS[0], [[87, 62], [100, 80], [77, 66 + (K.faceDy || 0) - (K.armDy || 0)]]], prop: 'sip' }),
     // quiet during meetings: finger to lips
-    shh: K => ({ front: true, mouth: 'none', arms: [IDLE_ARMS[0], [[87, 62], [86, 84], [62, 62 + (K.faceDy || 0)]]], extra: '<path class="fx" d="M100 40 q6 -4 12 0"/><path class="fx" d="M102 30 q8 -6 16 0"/>' }),
+    shh: K => ({ front: true, mouth: 'none', arms: [IDLE_ARMS[0], [[87, 62], [86, 84], [62, 62 + (K.faceDy || 0) - (K.armDy || 0)]]], extra: '<path class="fx" d="M100 40 q6 -4 12 0"/><path class="fx" d="M102 30 q8 -6 16 0"/>' }),
     kick: { body: 'rotate(-6 60 100)', arms: [[[33, 60], [18, 46], [12, 30]], [[87, 60], [102, 48], [110, 32]]], legs: [[[50, 100], [48, 138]], [[70, 100], [88, 110], [104, 112]]], face: 'happy' },
     // 1.7.0 easter eggs: pulling teh tarik (Friday 3:30 pm), and yawning late at night
     tarik: K => {
-      const d = (K.half || 28) - 28, lx = 26 - d, ly = 104, rx = 106 + d, ry = 12;
+      const d = (K.half || 28) - 28, dy = K.armDy || 0, lx = 26 - d, ly = 104 + dy, rx = 106 + d, ry = 12 + dy;   // where the mugs are
       return {
-        arms: [[[33, 62], [22, 84], [lx, ly]], [[87, 58], [102, 38], [rx, ry]]], face: 'happy',
+        arms: [[[33, 62], [22, 84], [26, 104]], [[87, 58], [102, 38], [106, 12]]], face: 'happy',
         extra: `<path d="M${rx - 12} ${ry + 10} C${rx - 30} ${ry + 40} ${lx + 6} ${ly - 70} ${lx + 2} ${ly - 8}" fill="none" stroke="#9A5420" stroke-width="6.5" stroke-linecap="round"/><path d="M${rx - 12} ${ry + 10} C${rx - 30} ${ry + 40} ${lx + 6} ${ly - 70} ${lx + 2} ${ly - 8}" fill="none" stroke="#D99A5B" stroke-width="2.4" stroke-linecap="round" transform="translate(-1.5 0)"/>` +
           PROPS.mug(lx, ly - 2, 0, true) + PROPS.mug(rx, ry + 4, -118, false)
       };
@@ -473,40 +473,30 @@
   };
 
   /* ---------- 1.14.0: the pieces the 3D kuih (mascot3d.js) is built from ----------
-     The 3D kuih uses the same shapes, art, poses, outfits and props as the drawing above, so both always match.
-     layers() splits one drawing into what the 3D body wears (its art and festive clothes, as a texture)
-     and what stays flat: a layer behind it (the golden glow) and one in front (hats, held props, arrows, sparkles). */
-  const STYLE = s => s.replace(/class="eye"/g, `fill="${INK}"`)
-    .replace(/class="line"/g, `fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"`)
-    .replace(/class="blush"/g, 'fill="#F58FAE" opacity=".85"');
+     The 3D kuih uses the same poses, clothes and arrows as the drawing above, fitted to its own shape.
+     layers() gives what stays flat: a layer behind it (the golden glow) and one in front (hats, held props, arrows, sparkles). */
   window.LapisRig = {
     KUIH, IDLE_ARMS, IDLE_LEGS, INK,
-    // where headwear sits: the kuih's top edge, and whether that top is flat; crown() is the drawing's hat line
-    top: sid => TOPS[sid] || [20, 1], crown,
     // the Jalur Gemilang on its own, w drawing units wide, for the 3D flag
     flagSVG: (w, px) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${w + 2} ${w / 2 + 2}" width="${px}" height="${px / 2}">${jalur(w)}</svg>`,
-    resolve(pose, skin) {
-      const sid = KUIH[skin] ? skin : 'lapis', K = KUIH[sid];
+    // fit: this kuih's 3D measurements, in place of the drawing's
+    resolve(pose, skin, fit) {
+      const sid = KUIH[skin] ? skin : 'lapis', K = fit || KUIH[sid];
       const p0 = pose && typeof pose === 'object' ? pose : Object.prototype.hasOwnProperty.call(POSES, pose) ? POSES[pose] : POSES.idle;
       return typeof p0 === 'function' ? p0(K) : p0;
     },
-    // a face on its own, styled inline, for drawing onto the 3D kuih
-    faceSVG: (kind, mouth) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 60 60" width="384" height="384">${STYLE(face(kind, mouth))}</svg>`,
-    // the kuih's art (and festive clothes, and the golden look) as a standalone picture, 0..120 on both axes
-    artSVG(skin, outfit, golden, size) {
-      const sid = KUIH[skin] ? skin : 'lapis', K = KUIH[sid], id = ++uid, O2 = Object.prototype.hasOwnProperty.call(OUTFITS, outfit) ? OUTFITS[outfit] : null;
-      let s = K.art(id);
-      if (O2) s += `<clipPath id="c${id}">${K.sil}</clipPath>` + O2.body(hem(K), id, sid);
-      if (golden) { const gd = GOLD(id); s = gd.slice(0, gd.indexOf('</defs>') + 7) + `<g filter="url(#gd${id})">${s}</g>`; }
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}">${s}</svg>`;
+    // festive clothes as a picture that wraps round the 3D kuih (x 60 is the front), starting at height y
+    clothesSVG(skin, outfit, y, size) {
+      const id = ++uid;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}"><clipPath id="c${id}"><rect width="120" height="120"/></clipPath>${OUTFITS[outfit].body(y, id, skin)}</svg>`;
     },
     // opts.noHat / opts.noProp: leave the hat or the held prop out (the 3D kuih has 3D ones)
     layers(pose, skin, outfit, golden, opts) {
-      const sid = KUIH[skin] ? skin : 'lapis', K = KUIH[sid], id = ++uid, p = this.resolve(pose, sid);
+      const sid = KUIH[skin] ? skin : 'lapis', K = (opts && opts.K) || KUIH[sid], id = ++uid, p = this.resolve(pose, sid, K);
       const o = Object.prototype.hasOwnProperty.call(OUTFITS, outfit) ? outfit : null, O2 = o && OUTFITS[o], g = !!golden;
       const arms = p.arms || IDLE_ARMS, rh = arms[1][arms[1].length - 1], d = (K.half || 28) - 28;
       const held = opts && opts.noProp ? '' : p.prop ? PROPS[p.prop](rh[0] + d, rh[1]) : (O2 && O2.prop && !p.front ? O2.prop(rh[0] + d, rh[1] - 6) : '');
-      const worn = (O2 && O2.face ? O2.face(K.faceDy || 0) : '') + (O2 && !(opts && opts.noHat) ? O2.hat(crown(sid)) : '');
+      const worn = O2 && !(opts && opts.noHat) ? (O2.face ? O2.face(K.faceDy || 0) : '') + O2.hat(crown(sid)) : '';
       const over = (held || worn ? `<g transform="${p.body || ''}">${held}${worn}</g>` : '') + (p.extra || '') + (g ? `<g class="sparkles">${SPARKLES}</g>` : '');
       return { sid, K, p, outfit: o, golden: g, viewBox: [-8, o ? -30 : -14, 136, o ? 182 : 166], under: g ? GOLD(id) : '', over, flat: !!(held || worn) };
     }

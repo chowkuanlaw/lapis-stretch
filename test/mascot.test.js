@@ -62,16 +62,16 @@ test('1.13.0: every stretch has a still pose that draws cleanly for every kuih',
 });
 
 // 1.14.0: the pieces the 3D kuih (mascot3d.js) is built from come from the same drawings, so they must be complete too.
-test('3D layers, art and faces are well-formed for every kuih, pose and outfit', () => {
+test('3D layers and clothes are well-formed for every kuih, pose and outfit', () => {
   const R = W.LapisRig, closed = (s, what) => {
     assert.ok(!/undefined|NaN/.test(s), what + ' has no undefined or NaN');
     assert.equal((s.match(/<g[\s>]/g) || []).length, (s.match(/<\/g>/g) || []).length, what + ': groups are closed');
   };
   for (const k of W.LAPIS_KUIH) {
-    for (const outfit of [undefined, ...W.LAPIS_OUTFITS]) for (const golden of [false, true]) {
-      const art = R.artSVG(k.id, outfit, golden, 512);
-      assert.ok(art.startsWith('<svg xmlns=') && art.endsWith('</svg>'), `${k.id} ${outfit} art`);
-      closed(art, `${k.id} ${outfit} ${golden} art`);
+    for (const outfit of W.LAPIS_OUTFITS) {
+      const art = R.clothesSVG(k.id, outfit, 80, 512);
+      assert.ok(art.startsWith('<svg xmlns=') && art.endsWith('</svg>'), `${k.id} ${outfit} clothes`);
+      closed(art, `${k.id} ${outfit} clothes`);
     }
     for (const pose of POSES) for (const outfit of [undefined, ...W.LAPIS_OUTFITS]) {
       const L = R.layers(pose, k.id, outfit, pose === 'idle');
@@ -80,10 +80,6 @@ test('3D layers, art and faces are well-formed for every kuih, pose and outfit',
       closed(L.over + L.under, `${k.id} ${pose} ${outfit} layers`);
       assert.ok(L.p && typeof L.p === 'object', `${k.id} ${pose} resolves to a pose`);
     }
-  }
-  for (const kind of ['', 'happy', 'closed', 'droopy']) for (const mouth of [undefined, 'none', 'flat', 'sad', 'yawn']) {
-    const f = R.faceSVG(kind, mouth);
-    assert.ok(f.startsWith('<svg xmlns=') && !/class="/.test(f), `face ${kind} ${mouth} is styled inline`);
   }
 });
 
@@ -101,5 +97,14 @@ test('the 3D kuih wears a 3D hat, so the flat layer can leave the drawn hat out'
     const withHat = R.layers('idle', 'lapis', outfit, false), without = R.layers('idle', 'lapis', outfit, false, { noHat: true });
     assert.ok(without.over.length < withHat.over.length, outfit + ': the hat is left out');
   }
-  for (const k of W.LAPIS_KUIH) { const [y, flat] = R.top(k.id); assert.ok(y > 0 && y < 60 && (flat === 0 || flat === 1), k.id + ' has a top edge'); }
+  for (const k of W.LAPIS_KUIH) assert.ok(!/#D7263D/.test(R.layers('idle', k.id, 'deepavali', false, { noHat: true }).over), k.id + ': the pottu is 3D too');
+});
+
+// The 3D kuih has its own measurements (models/index.js), so poses that reach for the mouth must follow them.
+test('poses that reach the mouth follow the measurements they are given', () => {
+  const R = W.LapisRig, K = { half: 40, faceDy: 20, armDy: 6 };
+  for (const pose of ['drink', 'shh']) {
+    const flat = R.resolve(pose, 'lapis').arms[1][2], fit = R.resolve(pose, 'lapis', K).arms[1][2];
+    assert.equal(fit[1] - flat[1], K.faceDy - K.armDy - (R.KUIH.lapis.faceDy || 0), pose);
+  }
 });

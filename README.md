@@ -32,14 +32,14 @@ A small Windows desktop app that reminds you to stretch while you work. Every 20
 - **Time away counts as a break.** After 5 minutes of no keyboard or mouse activity, or when you lock your PC for a minute or more or sleep it, the timer restarts and any reminder that was waiting is cleared, so you're not nagged the moment you sit back down.
 - **Settings.** Remind every 15–60 minutes, snooze 5–15 minutes, working hours, meetings, water, daily goal, chime sound and volume, text size, Light or Dark mode, 3D or flat kuih, widget on or off, optional Windows notification, start with Windows, language, and **Reset my data**.
 - **Pick your kuih.** 28 Malaysian kuih: Malay, Chinese & Nyonya, Indian, and Sabah & Sarawak. Your kuih shows up on reminders, the desktop widget, the stretch list and the tray icon. Prefer to have them all now? Turn off **Collect kuih** in Settings.
-- **3D kuih.** Every kuih is a 3D character: round ones are real balls, cones and rings, pastries are puffed up, and the festive hats are 3D too. Each stretch is shown from its clearest angle, props like the water glass and the flag are 3D, and your kuih looks towards your mouse. Drag any kuih to turn it, or flick it to make it spin. On battery, kuih rest when idle to save power. Prefer the classic flat drawings? Turn off **3D kuih** in Settings. PCs that can't draw 3D graphics keep the flat drawings.
+- **3D kuih.** Every kuih is a sculpted 3D character: coconut on Onde-onde, a crimped edge on Karipap, real rings on Kuih Cincin. Each has rounded arms and legs, and its festive hats and clothes fit its shape. Each stretch is shown from its clearest angle, props like the water glass and the flag are 3D, and your kuih looks towards your mouse. Drag any kuih to turn it, or flick it to make it spin. On battery, kuih rest when idle to save power. Prefer the classic flat drawings? Turn off **3D kuih** in Settings. PCs that can't draw 3D graphics keep the flat drawings.
 - **Keeps itself up to date.** New versions download in the background; click **Restart to update** when it suits you.
 
 ![The Lapis main window: the Today page](docs/main-window.png)
 
 ![First-launch setup: pick your kuih](docs/welcome.png)
 
-![The 28 kuih you can choose from](docs/kuih-friends.png)
+![The 28 kuih you can choose from](docs/kuih-3d.jpg)
 
 ## Install
 
@@ -128,7 +128,7 @@ main.js            timer, state, tray, updates and the app windows (runs in the 
 quiet.js           the "quiet in meetings" checks (full screen, presenting, Do not disturb)
 state.js           the settings defaults, and reading state.json back safely
 preload.js         the small bridge the windows use to talk to main.js
-renderer/          the UI: index.html, app.css, app.js, the mascot drawing (mascot.js) and its 3D version (mascot3d.js), stretches and kuih (data.js), English and Malay text (i18n.js), fonts, and three.js (vendor/)
+renderer/          the UI: index.html, app.css, app.js, the mascot drawing (mascot.js) and its 3D version (mascot3d.js, food.js, models/), stretches and kuih (data.js), English and Malay text (i18n.js), fonts, and three.js (vendor/)
 assets/            app and tray icons
 scripts/           portable build script, exe icon and Electron fuses
 installer/         the uninstaller's "also remove my data?" question
