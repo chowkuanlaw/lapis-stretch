@@ -114,7 +114,23 @@ test('every page opens, and Settings changes are saved', async () => {
 
 // 1.14.0: the 3D kuih. Test machines have no graphics card, so Chromium's software renderer stands in for one.
 // (Without it, as in the other tests, the app keeps the flat drawings: that fallback is covered everywhere else.)
+// --use-angle=swiftshader makes it the main renderer. When Chromium only falls back to it, the app turns it down (next test).
 const SOFT_3D = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+test('3D kuih: a PC that can only draw 3D slowly, in software, keeps the flat drawings', async () => {
+  // Chromium's fallback when there is no usable graphics card. Windows PCs get one by default (WARP); this is the Linux one.
+  const L = await launch(settled, null, ['--enable-unsafe-swiftshader']);
+  try {
+    const w = await L.view('main');
+    await w.locator('#heroMascot svg.lapis').waitFor({ timeout: 5000 });
+    assert.equal(await w.evaluate(() => !!document.createElement('canvas').getContext('webgl2')), true, 'software 3D is there to be turned down');
+    await wait(1500);   // time enough for the 3D library to load, if it were going to
+    assert.equal(await w.evaluate(() => window.lapis3d.ok()), false, '3D is off');
+    assert.equal(await w.evaluate(() => typeof window.THREE), 'undefined', 'three.js not loaded');
+    assert.equal(await w.locator('svg.k3d').count(), 0, 'every kuih is flat');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
 test('3D kuih: drawn on every page, and Classic 2D in Settings switches them back', async () => {
   const L = await launch(settled, null, SOFT_3D);
   try {
