@@ -29,12 +29,13 @@
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.2);
     });
   }
-  const BITS = ['🌸', '✨', '🥥', '🍃', '💗', '⭐'];
+  const BITS = ['bunga', 'kilau', 'kelapa', 'daun', 'heart', 'onde', 'lapis', 'star'];
+  const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   function burst(x, y, n, host) {
     if (calm) return;
     for (let i = 0; i < n; i++) {
       const b = document.createElement('i');
-      b.textContent = BITS[i % BITS.length];
+      b.innerHTML = icon(BITS[i % BITS.length]);
       b.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.random() - 0.5) * 280}px;--dy:${-60 - Math.random() * 170}px;--r:${(Math.random() - 0.5) * 540}deg`;
       (host || $('#fx')).appendChild(b);
       setTimeout(() => b.remove(), 1200);
@@ -108,7 +109,7 @@
     if (!met.has(id)) {
       met.add(id); save('kk.met', Array.from(met)); count();
       const c = $(`.card[data-id="${id}"]`); if (c) c.classList.add('met');
-      if (met.size === D.KUIH.length) toast('You met all 28 kuih! They turn golden for you ✨');
+      if (met.size === D.KUIH.length) toast('You met all 28 kuih! They turn golden for you!');
     }
   }
 
@@ -118,7 +119,7 @@
       say('Jom menari!');
       const steps = ['wingsUp', 'wingsDown', 'wingsUp', 'wingsDown', 'mudraL', 'mudraR', 'horse', 'kick', 'salute', 'cheer'];
       steps.forEach((p, i) => later(i * 420, () => { show(p, true); boop([523, 587, 659, 784][i % 4]); if (use3d && i === 7) L3.twirl(doll, 1); }));
-      later(steps.length * 420 + 200, () => { show('idle', true); say('Fuh, penat! 😄'); });
+      later(steps.length * 420 + 200, () => { show('idle', true); say('Fuh, penat! Hehe.'); });
     },
     stretch() {
       const ex = D.BY[S[cur].move], move = window.lapisMove(ex.id), T = 12, t0 = performance.now();
@@ -127,7 +128,7 @@
       let last = 0;
       const tick = now => {
         const secs = (now - t0) / 1000;
-        if (secs >= T) { stop(); show('cheer', true); say('Good job! Bagus! 🎉'); boop(523, 659, 784, 1046); const r = doll.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 24, dlg); later(2000, () => show('idle', true)); return; }
+        if (secs >= T) { stop(); show('cheer', true); say('Good job! Bagus!'); boop(523, 659, 784, 1046); const r = doll.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 24, dlg); later(2000, () => show('idle', true)); return; }
         t.textContent = `${ex.name} · ${Math.ceil(T - secs)}s`;
         if (move && now - last > 40) {
           last = now;
@@ -200,14 +201,14 @@
   $('#stamps').addEventListener('click', () => toast(met.size === 28 ? 'Stamp book full. Terima kasih!' : `Meet ${28 - met.size} more kuih to fill your stamp book.`));
   $('#surprise').addEventListener('click', e => {
     const fresh = D.KUIH.filter(k => !met.has(k.id)), pool = fresh.length ? fresh : D.KUIH;
-    burst(e.clientX, e.clientY, 14);
     open(pool[Math.floor(Math.random() * pool.length)].id);
+    setTimeout(() => { const r = doll.getBoundingClientRect(); if (dlg.open) burst(r.left + r.width / 2, r.top + r.height / 2, 18, dlg); }, 550);
   });
-  function setNight(on) { document.body.classList.toggle('night', on); $('#night').setAttribute('aria-pressed', on); $('#night').textContent = on ? '☀️' : '🌙'; }
+  function setNight(on) { document.body.classList.toggle('night', on); $('#night').setAttribute('aria-pressed', on); $('#night').innerHTML = icon(on ? 'sun' : 'moon'); }
   $('#night').addEventListener('click', () => { const on = !document.body.classList.contains('night'); setNight(on); save('kk.night', on); });
   setNight(read('kk.night', window.matchMedia('(prefers-color-scheme: dark)').matches));
   $('#sound').addEventListener('click', () => {
-    soundOn = !soundOn; $('#sound').setAttribute('aria-pressed', soundOn); $('#sound').textContent = soundOn ? '🔊' : '🔇'; boop(523, 784);
+    soundOn = !soundOn; $('#sound').setAttribute('aria-pressed', soundOn); $('#sound').innerHTML = icon(soundOn ? 'sound-on' : 'sound-off'); boop(523, 784);
   });
 
   count();

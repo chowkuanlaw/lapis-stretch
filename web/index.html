@@ -10,14 +10,41 @@
 </head>
 <body>
 
+<!-- Our own icons, drawn like the kuih: no emoji, so they look the same on every device -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-star" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2.5l4 8.3 9 1.2-6.6 6.3 1.7 9-8.1-4.4-8.1 4.4 1.7-9L3 12l9-1.2z" fill="#FFD45C"/><circle cx="13.28" cy="15" r="1.105" fill="#2A1F1A" stroke="none"/><circle cx="18.72" cy="15" r="1.105" fill="#2A1F1A" stroke="none"/><path d="M14.47 17.04q1.53 1.7 3.06 0" fill="none" stroke-width="1.4"/><ellipse cx="10.6" cy="17.6" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/><ellipse cx="21.4" cy="17.6" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 3.5a13 13 0 1 0 8.5 18.5A11 11 0 0 1 20 3.5z" fill="#FFE9A3"/><path d="M9 17q2 2 4 0" fill="none" stroke-width="1.6"/><path d="M13.5 23q2 1.5 4-.5" fill="none" stroke-width="1.4"/><ellipse cx="9.6" cy="21" rx="1.9" ry="1.2" fill="#F58FAE" stroke="none"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 1.5v3M16 27.5v3M1.5 16h3M27.5 16h3M5.7 5.7l2.2 2.2M24.1 24.1l2.2 2.2M26.3 5.7l-2.2 2.2M7.9 24.1l-2.2 2.2" fill="none"/><circle cx="16" cy="16" r="8.5" fill="#FFD45C"/><circle cx="13.44" cy="14.8" r="1.04" fill="#2A1F1A" stroke="none"/><circle cx="18.560000000000002" cy="14.8" r="1.04" fill="#2A1F1A" stroke="none"/><path d="M14.56 16.72q1.4400000000000002 1.6 2.8800000000000003 0" fill="none" stroke-width="1.4"/></symbol>
+  <symbol id="i-sound-on" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 12h5l8-6.5v21l-8-6.5h-5z" fill="#7FC77B"/><path d="M21 11q4 5 0 10M25 7.5q7 8.500 0 17" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-sound-off" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 12h5l8-6.5v21l-8-6.5h-5z" fill="#E7DCD3"/><path d="M21 12l8 8M29 12l-8 8" fill="none" stroke="#C92A62" stroke-width="2.6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12.5 3.5h7v10h5.5L16 23 7 13.500h5.5z" fill="#FFF1E6"/><path d="M3.5 21.500v4a3.500 3.500 0 0 0 3.500 3.500h18a3.500 3.500 0 0 0 3.500-3.500v-4h-5v2.500h-15v-2.500z" fill="#FFC74D"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="13" width="24" height="16" rx="3" fill="#7FC77B"/><rect x="2.5" y="9.500" width="27" height="6.500" rx="2.500" fill="#9BD595"/><path d="M13.500 9.500h5V29h-5z" fill="#F7879F"/><path d="M16 9.500C9 9.500 6.500 3 11 2.500s5 7 5 7 .5-7.500 5-7S23 9.500 16 9.500z" fill="#F7879F"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g stroke="#2A1F1A" stroke-width="8" fill="none"><path d="M11.500 18V7.500M16 17V5M20.500 18V7.500M24.800 20v-8M11.500 22L6 16.500"/></g><path d="M9.500 16h17v6c0 5-3.500 8.500-8.500 8.500s-8.500-3.500-8.500-8.500z" fill="#A86C52"/><path d="M11.500 18V7.500M16 17V5M20.500 18V7.500M24.800 20v-8M11.500 22L6 16.500" fill="none" stroke="#A86C52" stroke-width="4"/><path d="M3 9q1-4 4.500-5.500M29.500 24q-.5 3-3 5" fill="none" stroke="#C92A62"/></symbol>
+  <symbol id="i-dance" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 24V7.500l15-3.500v17" fill="none"/><path d="M12 7.500l15-3.500v5L12 12.500z" fill="#FFC74D"/><ellipse cx="8" cy="24.500" rx="4.800" ry="4" fill="#F7879F"/><ellipse cx="23" cy="21.500" rx="4.800" ry="4" fill="#7FC77B"/></symbol>
+  <symbol id="i-stretch" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9.500 15L4 4.500M22.500 15L28 4.500M13 24v5.500M19 24v5.500" fill="none" stroke="#7D4A38" stroke-width="3"/><rect x="8.500" y="8" width="15" height="17" rx="3.500" fill="#FFF1E6"/><path d="M8.500 11.500a3.500 3.500 0 0 1 3.500-3.500h8a3.500 3.500 0 0 1 3.500 3.500V13h-15z" fill="#D9203F"/><path d="M9 21h14" stroke="#F7879F" stroke-width="3"/><circle cx="13.44" cy="16" r="1.04" fill="#2A1F1A" stroke="none"/><circle cx="18.560000000000002" cy="16" r="1.04" fill="#2A1F1A" stroke="none"/><path d="M14.56 17.92q1.4400000000000002 1.6 2.8800000000000003 0" fill="none" stroke-width="1.4"/></symbol>
+  <symbol id="i-dress" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13.500 17L8 28l4-1 2.500 3 3-12zM18.500 17L24 28l-4-1-2.500 3-3-12z" fill="#E0527F"/><path d="M16 14C11 6 3 4.500 3 10.500S3 23 16 16.500C29 23 29 16.500 29 10.500S21 6 16 14z" fill="#F7879F"/><circle cx="16" cy="15" r="4" fill="#FFC74D"/></symbol>
+  <symbol id="i-book" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 8C12 4.500 7 4.500 3 6v19c4-1.500 9-1.500 13 2 4-3.500 9-3.500 13-2V6c-4-1.500-9-1.500-13 2z" fill="#FFF1E6"/><path d="M16 8v19" fill="none"/><path d="M7 11.500q3-.8 5.500.5M7 16.500q3-.8 5.500.5M19.500 12q2.500-1.300 5.500-.5M19.500 17q2.500-1.300 5.500-.5" fill="none" stroke="#C92A62" stroke-width="1.600"/></symbol>
+  <symbol id="i-tale" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.500C8.500 3.500 3 8.500 3 14.500c0 3 1.400 5.600 3.700 7.600L5 28.500l7-3.300c1.3.3 2.600.4 4 .4 7.500 0 13-5 13-11.100S23.500 3.500 16 3.500z" fill="#BFE3F5"/><path d="M19.500 8.500a6.500 6.500 0 1 0 4 9.500 5.500 5.500 0 0 1-4-9.500z" fill="#FFE9A3" stroke-width="1.600"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 28.500C8 23 3 17.500 3 11.500a6.800 6.800 0 0 1 13-2.800 6.800 6.800 0 0 1 13 2.800c0 6-5 11.500-13 17z" fill="#F7879F"/><path d="M7.500 11q.5-3 3.500-3.500" fill="none" stroke="#fff" stroke-width="2.200"/></symbol>
+  <symbol id="i-close" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8l16 16M24 8L8 24" fill="none" stroke="currentColor" stroke-width="4.500"/></symbol>
+  <symbol id="i-left" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 7l-9 9 9 9" fill="none" stroke="currentColor" stroke-width="4.500"/></symbol>
+  <symbol id="i-right" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 7l9 9-9 9" fill="none" stroke="currentColor" stroke-width="4.500"/></symbol>
+  <symbol id="i-bunga" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="8" rx="5.500" ry="6.500" fill="#F7879F" transform="rotate(0 16 16)"/><ellipse cx="16" cy="8" rx="5.500" ry="6.500" fill="#F7879F" transform="rotate(72 16 16)"/><ellipse cx="16" cy="8" rx="5.500" ry="6.500" fill="#F7879F" transform="rotate(144 16 16)"/><ellipse cx="16" cy="8" rx="5.500" ry="6.500" fill="#F7879F" transform="rotate(216 16 16)"/><ellipse cx="16" cy="8" rx="5.500" ry="6.500" fill="#F7879F" transform="rotate(288 16 16)"/><circle cx="16" cy="16" r="4.500" fill="#FFD45C"/></symbol>
+  <symbol id="i-daun" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 27C3 13 12 4 28 4c0 15-9 24-23 23z" fill="#7FC77B"/><path d="M5 27C11 19 17 14 23 9" fill="none" stroke="#2A7F4F"/></symbol>
+  <symbol id="i-kelapa" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h26c0 10-5.500 17-13 17S3 22 3 12z" fill="#9A5420"/><ellipse cx="16" cy="12" rx="13" ry="5.500" fill="#FFF8EC"/><ellipse cx="16" cy="12" rx="7" ry="2.500" fill="#E9DDCB" stroke="none"/></symbol>
+  <symbol id="i-onde" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="13" fill="#7FC77B"/><path d="M9 9l3 1M19 6.500l1 3M24 13l2-1M7 17l2 2M22 23l2 1M13 25l1-2" stroke="#fff" fill="none"/><circle cx="12.8" cy="15" r="1.3" fill="#2A1F1A" stroke="none"/><circle cx="19.2" cy="15" r="1.3" fill="#2A1F1A" stroke="none"/><path d="M14.2 17.4q1.8 2 3.6 0" fill="none" stroke-width="1.4"/><ellipse cx="9.5" cy="19" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/><ellipse cx="22.5" cy="19" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="4" fill="#FFF1E6"/><path d="M5 8a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v2H5z" fill="#D9203F"/><path d="M5 22h22" stroke="#F7879F" stroke-width="3.500"/><circle cx="12.8" cy="14.5" r="1.3" fill="#2A1F1A" stroke="none"/><circle cx="19.2" cy="14.5" r="1.3" fill="#2A1F1A" stroke="none"/><path d="M14.2 16.9q1.8 2 3.6 0" fill="none" stroke-width="1.4"/><ellipse cx="9.5" cy="18" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/><ellipse cx="22.5" cy="18" rx="1.8" ry="1.1" fill="#F58FAE" stroke="none"/></symbol>
+  <symbol id="i-kilau" viewBox="0 0 32 32" stroke="#2A1F1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 2q2 12 14 14-12 2-14 14-2-12-14-14Q14 14 16 2z" fill="#FFD45C"/></symbol>
+</svg>
+
 <header class="bar">
   <a class="brand" href="#top">Kampung Kuih</a>
   <nav id="nav" aria-label="Stalls"></nav>
   <div class="tools">
-    <a class="pill get" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener" aria-label="Download Lapis from Microsoft Store">⬇<span> Get the app</span></a>
-    <button id="stamps" class="pill" type="button" title="Your stamp book">⭐ <span id="stampCount">0</span>/28</button>
-    <button id="night" class="round" type="button" aria-pressed="false" aria-label="Night market">🌙</button>
-    <button id="sound" class="round" type="button" aria-pressed="false" aria-label="Sound">🔇</button>
+    <a class="pill get" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener" aria-label="Download Lapis from Microsoft Store"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span> Get the app</span></a>
+    <button id="stamps" class="pill" type="button" title="Your stamp book"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> <span><span id="stampCount">0</span>/28</span></button>
+    <button id="night" class="round" type="button" aria-pressed="false" aria-label="Night market"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button id="sound" class="round" type="button" aria-pressed="false" aria-label="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound-off"/></svg></button>
   </div>
 </header>
 
@@ -35,7 +62,7 @@
     <div class="trio" id="trio"></div>
     <div class="cta">
       <a class="btn" href="#malay">Walk the stalls</a>
-      <button class="btn alt" id="surprise" type="button">🎁 Surprise me</button>
+      <button class="btn alt" id="surprise" type="button"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> Surprise me</button>
     </div>
     <p class="appline">Want a kuih on your desktop? <a href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">Download Lapis from Microsoft Store</a>, free for Windows 10 and 11.</p>
     <p class="hint">Drag a kuih to spin it. Flick it fast!</p>
@@ -47,43 +74,43 @@
   <section class="end">
     <h2>Stretch with your favourite kuih</h2>
     <p>These friends live in <b>Lapis</b>, a free Windows app that reminds you to stretch while you work.</p>
-    <a class="btn" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">⬇ Download from Microsoft Store</a>
+    <a class="btn" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download from Microsoft Store</a>
     <p>Free for Windows 10 and 11.</p>
     <p class="small">Histories are short summaries from common accounts. "People say" marks folklore. The "About me" lines are made up for fun.</p>
   </section>
 </main>
 
 <dialog id="story" aria-labelledby="sName">
-  <button class="round close" id="close" type="button" aria-label="Close">✕</button>
+  <button class="round close" id="close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
   <div class="stage" id="stage">
     <div class="bubble" id="bubble" aria-live="polite"></div>
     <div class="doll" id="doll"></div>
     <div class="shadow"></div>
     <div class="timer" id="timer" hidden></div>
     <div class="actions">
-      <button type="button" data-act="wave">👋 Wave</button>
-      <button type="button" data-act="dance">💃 Dance</button>
-      <button type="button" data-act="stretch">🙆 Stretch</button>
-      <button type="button" data-act="dress">🎀 Dress up</button>
+      <button type="button" data-act="wave"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg> Wave</button>
+      <button type="button" data-act="dance"><svg class="ic" aria-hidden="true"><use href="#i-dance"/></svg> Dance</button>
+      <button type="button" data-act="stretch"><svg class="ic" aria-hidden="true"><use href="#i-stretch"/></svg> Stretch</button>
+      <button type="button" data-act="dress"><svg class="ic" aria-hidden="true"><use href="#i-dress"/></svg> Dress up</button>
     </div>
   </div>
   <article class="page">
     <p class="tag" id="sTag"></p>
     <h2 id="sName"></h2>
     <p class="note" id="sNote"></p>
-    <h3>📖 My story</h3>
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> My story</h3>
     <p id="sStory"></p>
-    <div id="sLoreBox"><h3>🌙 People say</h3><p id="sLore"></p></div>
-    <h3>💗 About me</h3>
+    <div id="sLoreBox"><h3><svg class="ic" aria-hidden="true"><use href="#i-tale"/></svg> People say</h3><p id="sLore"></p></div>
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> About me</h3>
     <p id="sMe"></p>
     <dl>
       <div><dt>Favourite stretch</dt><dd id="sStretch"></dd></div>
       <div><dt>Best friend</dt><dd><button type="button" class="link" id="sBuddy"></button></dd></div>
     </dl>
-    <a class="take" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener">⬇ Stretch with me on Windows: get Lapis from Microsoft Store</a>
+    <a class="take" href="https://apps.microsoft.com/detail/9nwmhw1373t4" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Stretch with me on Windows: get Lapis from Microsoft Store</a>
     <div class="turn">
-      <button type="button" class="btn alt" id="prev">← Previous</button>
-      <button type="button" class="btn alt" id="next">Next →</button>
+      <button type="button" class="btn alt" id="prev"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Previous</button>
+      <button type="button" class="btn alt" id="next">Next <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
     </div>
   </article>
 </dialog>
