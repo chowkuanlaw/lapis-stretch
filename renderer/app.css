@@ -570,6 +570,7 @@ input[data-code]:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
 .vol-row input[type=range]{flex:1;accent-color:var(--pink);max-width:220px}
 #chimeRows.off{opacity:.45;pointer-events:none}
 .btn.danger{background:var(--pink);color:#fff;box-shadow:none}
+@media (prefers-color-scheme:dark){.btn.pink,.btn.danger{color:#0F1612}} /* white on the lighter dark-mode pink is only 2.74:1 */
 #resetMsg.ok{color:var(--pandan);font-weight:600}
 .month-wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
 .mstats{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;flex:1;min-width:270px;max-width:420px}
