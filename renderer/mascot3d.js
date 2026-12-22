@@ -19,11 +19,15 @@
   /* 1.14.0: three.js (about 600 KB) and the kuih models load only when a window is about to show a 3D kuih, and never with
      Classic 2D or on a PC without 3D graphics. want() starts it and resolves true once 3D kuih can be drawn. */
   let loading = null;
+  /* Without a usable graphics card, Chromium can still offer WebGL drawn by the processor (on Windows, through Microsoft's
+     WARP). That is slow and heavy on the battery, so ask for WebGL only if it isn't: such PCs keep the flat drawings. */
+  const FAST = { failIfMajorPerformanceCaveat: true };
+  const hasWebGL = () => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2', FAST) || c.getContext('webgl', FAST)); };
   const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
   api.want = () => {
     if (loading) return loading;
     let can = false;
-    try { const c = document.createElement('canvas'); can = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { /* no 3D */ }
+    try { can = hasWebGL(); } catch (e) { /* no 3D */ }
     if (!can) return (loading = Promise.resolve(false));
     const T = () => window.THREE;
     return (loading = (T() ? Promise.resolve() : load('vendor/three.min.js'))
@@ -59,9 +63,8 @@
       try {
         const c = document.createElement('canvas'); c.width = MAXW; c.height = MAXH;
         // ask quietly first: on a PC without 3D graphics the flat drawings stay, with no errors in the log
-        const probe = document.createElement('canvas');
-        if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { glOK = false; return false; }
-        renderer = new T3.WebGLRenderer({ canvas: c, antialias: true, alpha: true });
+        if (!hasWebGL()) { glOK = false; return false; }
+        renderer = new T3.WebGLRenderer(Object.assign({ canvas: c, antialias: true, alpha: true }, FAST));
         renderer.setPixelRatio(1); renderer.setSize(MAXW, MAXH, false);
         renderer.outputEncoding = T3.sRGBEncoding; renderer.setClearColor(0x000000, 0); renderer.setScissorTest(true);
         c.addEventListener('webglcontextlost', e => { e.preventDefault(); lost(); });
