@@ -51,6 +51,13 @@ for (const theme of ['light', 'dark']) {
         found.push(...await scan(w, page));
         if (page === 'progress') { await w.locator('#tab-water').click(); await wait(300); found.push(...await scan(w, 'progress-water')); await w.locator('#tab-stretches').click(); }
         if (page === 'settings') for (const t of ['health', 'display', 'about']) { await w.locator(`[data-stab="${t}"]`).click(); await wait(200); found.push(...await scan(w, 'settings-' + t)); }
+        if (page === 'settings') {
+          // Arm "Reset my data" (About tab, still open) with one click only: a second click would really reset. It disarms itself after 5 seconds.
+          await w.locator('#resetBtn').click();
+          await w.locator('#resetBtn.danger').waitFor({ timeout: 3000 });
+          found.push(...await scan(w, 'settings-reset-armed'));
+          assert.equal(await w.locator('#resetBtn.danger').count(), 1, 'the reset button was still armed when the scan ended');
+        }
       }
       await w.locator('.nav-item[data-page="today"]').click();
       await w.locator('#card [data-act="now"], [data-act="now"]').first().click();
@@ -58,6 +65,10 @@ for (const theme of ['light', 'dark']) {
       await pop.locator('#card [data-act="start"]').waitFor({ timeout: 5000 });
       await pop.emulateMedia({ colorScheme: theme });
       found.push(...await scan(pop, 'reminder'));
+      await pop.locator('#card [data-act="start"]').click();
+      await pop.locator('#card [data-act="done"]').waitFor({ timeout: 5000 });
+      found.push(...await scan(pop, 'reminder-active'));
+      assert.equal(await pop.locator('#card [data-act="done"]').count(), 1, 'the stretch was still active when the scan ended');
       assert.deepEqual(found, []);
     } finally { await L.close(); }
   });
