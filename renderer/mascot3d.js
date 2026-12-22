@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   const none = () => false;
-  const api = { ok: none, svg: null, frame: none, turn: none, twirl: none, tumble: none, look: none, powerSave: () => {}, want: () => Promise.resolve(false) };
+  const api = { can: none, ok: none, svg: null, frame: none, turn: none, twirl: none, tumble: none, look: none, powerSave: () => {}, want: () => Promise.resolve(false) };
   window.lapis3d = api;
   if (!window.LapisRig || typeof document === 'undefined') return;
 
@@ -24,11 +24,15 @@
   const FAST = { failIfMajorPerformanceCaveat: true };
   const hasWebGL = () => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2', FAST) || c.getContext('webgl', FAST)); };
   const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  // Can this PC draw 3D kuih? Checked once per window, without loading anything, so Settings can offer 3D in Classic 2D too.
+  let able = null;
+  api.can = () => {
+    if (able === null) { try { able = hasWebGL(); } catch (e) { able = false; } }
+    return able;
+  };
   api.want = () => {
     if (loading) return loading;
-    let can = false;
-    try { can = hasWebGL(); } catch (e) { /* no 3D */ }
-    if (!can) return (loading = Promise.resolve(false));
+    if (!api.can()) return (loading = Promise.resolve(false));
     const T = () => window.THREE;
     return (loading = (T() ? Promise.resolve() : load('vendor/three.min.js'))
       .then(() => window.LapisFood ? null : load('food.js'))

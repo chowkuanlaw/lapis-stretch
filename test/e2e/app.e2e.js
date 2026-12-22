@@ -127,6 +127,10 @@ test('3D kuih: a PC that can only draw 3D slowly, in software, keeps the flat dr
     assert.equal(await w.evaluate(() => window.lapis3d.ok()), false, '3D is off');
     assert.equal(await w.evaluate(() => typeof window.THREE), 'undefined', 'three.js not loaded');
     assert.equal(await w.locator('svg.k3d').count(), 0, 'every kuih is flat');
+    await w.locator('.nav-item[data-page="settings"]').click();
+    await w.locator('[data-stab="display"]').click();
+    await w.locator('#page-settings .switch[data-set="widget"]').waitFor({ timeout: 3000 });
+    assert.equal(await w.locator('.switch[data-set="kuih3d"]').count(), 0, 'no 3D kuih switch in Settings');
     assert.deepEqual(L.errors, []);
   } finally { await L.close(); }
 });
@@ -149,6 +153,28 @@ test('3D kuih: drawn on every page, and Classic 2D in Settings switches them bac
     await w.locator('.nav-item[data-page="today"]').click();
     await assert.doesNotReject(w.locator('#heroMascot svg.lapis:not(.k3d)').waitFor({ timeout: 5000 }), 'the kuih is flat again');
     assert.equal(await w.locator('svg.k3d').count(), 0, 'no 3D kuih left');
+    assert.deepEqual(L.errors, []);
+  } finally { await L.close(); }
+});
+
+test('3D kuih: started in Classic 2D, the switch in Settings is there and turns 3D back on', async () => {
+  const L = await launch(Object.assign({}, settled, { kuih3d: false }), null, SOFT_3D);
+  try {
+    const w = await L.view('main');
+    await w.locator('#heroMascot svg.lapis').waitFor({ timeout: 5000 });
+    await w.locator('.nav-item[data-page="settings"]').click();
+    await w.locator('[data-stab="display"]').click();
+    const sw = w.locator('.switch[data-set="kuih3d"]');
+    await assert.doesNotReject(sw.waitFor({ timeout: 3000 }), 'the 3D kuih switch is shown');
+    assert.equal(await sw.getAttribute('aria-checked'), 'false', 'and is off');
+    await wait(1500);   // time enough for the 3D library to load, if it were going to
+    assert.equal(await w.evaluate(() => typeof window.THREE), 'undefined', 'three.js not loaded in Classic 2D');
+    assert.equal(await w.locator('svg.k3d').count(), 0, 'every kuih is flat');
+    await sw.click();
+    assert.equal((await L.saved(s => s.kuih3d === true)).kuih3d, true, '3D kuih is saved');
+    await w.locator('.nav-item[data-page="today"]').click();
+    await assert.doesNotReject(w.locator('#heroMascot svg.k3on').waitFor({ timeout: 15000 }), 'the kuih on Today turns 3D');
+    assert.equal(await w.locator('.switch[data-set="kuih3d"][aria-checked="true"]').count(), 1, 'the switch is on');
     assert.deepEqual(L.errors, []);
   } finally { await L.close(); }
 });
