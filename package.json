@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "electron": "45.2.3",
+    "electron": "45.8.2",
     "electron-builder": "26.18.1",
     "playwright": "1.66.0"
   },
